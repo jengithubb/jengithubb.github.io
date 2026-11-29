@@ -358,6 +358,7 @@
       this.cr = new Float32Array(this.NV); this.cg = new Float32Array(this.NV); this.cb = new Float32Array(this.NV); this.al = new Float32Array(this.NV); this.zz = new Float32Array(this.NV);
       const rb = (n) => Array.from({ length: n }, () => { const [x, y, z] = dir(), m = 0.35 + R() * 0.7; return [x * m, y * m, z * m]; });
       this.bV = rb(this.NV); this.bP = rb(this.NP);
+      this.dV = Float32Array.from({ length: this.NV }, () => R()); this.dP = Float32Array.from({ length: this.NP }, () => R()); this.ev = new Float32Array(this.NV);
       this.sizeV = Array.from({ length: this.NV }, () => (R() < 0.12 ? 2.6 + R() * 1.6 : 1.1 + R() * 1.1));
       this.sig = Array.from({ length: this.mobile ? 14 : 30 }, () => ({ a: 0, b: 0, t: 1, sp: 0.01 }));
       this.hubIdx = this.hubDefs.map((h) => { let best = 0, bd = 1e9; (this.S.brain ? this.S.brain.V : []).forEach((p, i) => { const d = Math.hypot(p[0] - h.target[0], p[1] - h.target[1], p[2] - h.target[2]); if (d < bd) { bd = d; best = i; } }); return best; });
@@ -395,7 +396,7 @@
     frame(t) {
       const g = this.g, W = this.W, H = this.H;
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      const k = reducedMotion ? 1 : 0.12;
+      const k = reducedMotion ? 1 : 0.2;
       this.sts += (this.st - this.sts) * k; if (Math.abs(this.st - this.sts) < 0.5) this.sts = this.st;
       this.mx += (this.tx - this.mx) * 0.1; this.my += (this.ty - this.my) * 0.1;
       this.glow += ((this.inside ? 1 : 0) - this.glow) * 0.08;
@@ -406,7 +407,9 @@
       for (let i = 0; i < n; i++) if (y >= this.tops[i] - 1) ia = i;
       const ib = Math.min(n - 1, ia + 1), span = Math.max(1, this.tops[ib] - this.tops[ia]);
       const f = ia === ib ? 0 : clamp((y - this.tops[ia]) / span, 0, 1);
-      const ff = clamp((f - 0.45) / 0.55, 0, 1), e = ff * ff * (3 - 2 * ff);
+      // morph across almost the whole scroll between two sections so the shape moves with the page
+      const ff = clamp((f - 0.08) / 0.9, 0, 1), e = ff * ff * (3 - 2 * ff);
+      const ss = (x) => x * x * (3 - 2 * x), stag = (d) => ss(clamp((ff - d * 0.28) / 0.72, 0, 1));
       const A = this.cfg[ia], B = this.cfg[ib], pa = this.place(A), pb = this.place(B);
       const L = (a, b) => a + (b - a) * e;
       const cx = L(pa.cx, pb.cx), cy = L(pa.cy, pb.cy), sc = L(pa.sc, pb.sc), link = L(A.link, B.link);
@@ -427,7 +430,7 @@
       const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), spn = Math.sin(pitch);
       const proj = (x, yy, z) => { const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw, y1 = yy * cp - z1 * spn, z2 = yy * spn + z1 * cp, kk = 3 / (3 + z2); return [cx + x1 * sc * kk, cy - y1 * sc * kk, z2, kk]; };
       const soft = SOFT[A.shape + '>' + B.shape] ?? SOFT[B.shape + '>' + A.shape] ?? 1;
-      const burst = Math.sin(Math.PI * e) * (A.shape === B.shape ? 0.15 : soft);
+      const burstK = A.shape === B.shape ? 0.15 : Math.min(soft, 0.42);
       const SA = this.S[A.shape], SB = this.S[B.shape], st8 = this.state;
       if (SA.update && SA.update(st8, t)) this.dirty = true;
       if (SB !== SA && SB.update && SB.update(st8, t)) this.dirty = true;
@@ -436,8 +439,8 @@
       // soft inner body
       const PA = SA.P, PB = SB.P;
       for (let i = 0; i < this.NP; i++) {
-        const a = PA[i], b = PB[i], br = this.bP[i];
-        const p = proj(a[0] + (b[0] - a[0]) * e + br[0] * burst, a[1] + (b[1] - a[1]) * e + br[1] * burst, a[2] + (b[2] - a[2]) * e + br[2] * burst);
+        const a = PA[i], b = PB[i], br = this.bP[i], ei = stag(this.dP[i]), burst = Math.sin(Math.PI * ei) * burstK;
+        const p = proj(a[0] + (b[0] - a[0]) * ei + br[0] * burst, a[1] + (b[1] - a[1]) * ei + br[1] * burst, a[2] + (b[2] - a[2]) * ei + br[2] * burst);
         const al = (0.16 + 0.22 * (1 - clamp((p[2] + 0.8) / 1.6, 0, 1))) * bodyA;
         g.fillStyle = i % 3 ? 'rgba(255,255,255,' + al.toFixed(3) + ')' : 'hsla(' + hueBase + ',80%,62%,' + (al * 0.7).toFixed(3) + ')';
         const s = 1.3 * p[3]; g.fillRect(p[0] - s / 2, p[1] - s / 2, s, s);
@@ -446,8 +449,8 @@
       // network vertices
       const VA = SA.V, VB = SB.V, NV = this.NV, ox = this.ox, SX = this.sx, SY = this.sy, SZ = this.sz;
       for (let i = 0; i < NV; i++) {
-        const a = VA[i], b = VB[i], br = this.bV[i];
-        const x = a[0] + (b[0] - a[0]) * e + br[0] * burst, yy = a[1] + (b[1] - a[1]) * e + br[1] * burst, z = a[2] + (b[2] - a[2]) * e + br[2] * burst;
+        const a = VA[i], b = VB[i], br = this.bV[i], ei = this.ev[i] = stag(this.dV[i]), burst = Math.sin(Math.PI * ei) * burstK;
+        const x = a[0] + (b[0] - a[0]) * ei + br[0] * burst, yy = a[1] + (b[1] - a[1]) * ei + br[1] * burst, z = a[2] + (b[2] - a[2]) * ei + br[2] * burst;
         ox[i * 3] = x; ox[i * 3 + 1] = yy; ox[i * 3 + 2] = z;
         const p = proj(x, yy, z); SX[i] = p[0]; SY[i] = p[1]; SZ[i] = p[2];
       }
@@ -455,9 +458,10 @@
       const CA = SA.C, CB = SB.C, AA = SA.A, AB = SB.A, ZA = SA.SZ, ZB = SB.SZ, CR = this.cr, CG = this.cg, CBl = this.cb, AL = this.al, ZZ = this.zz;
       for (let i = 0; i < NV; i++) {
         const ca = (CA && CA[i]) || WHITE, cb = (CB && CB[i]) || WHITE;
-        CR[i] = ca[0] + (cb[0] - ca[0]) * e; CG[i] = ca[1] + (cb[1] - ca[1]) * e; CBl[i] = ca[2] + (cb[2] - ca[2]) * e;
-        AL[i] = (AA ? AA[i] : 1) * (1 - e) + (AB ? AB[i] : 1) * e;
-        ZZ[i] = (ZA ? ZA[i] : this.sizeV[i]) * (1 - e) + (ZB ? ZB[i] : this.sizeV[i]) * e;
+        const ei = this.ev[i];
+        CR[i] = ca[0] + (cb[0] - ca[0]) * ei; CG[i] = ca[1] + (cb[1] - ca[1]) * ei; CBl[i] = ca[2] + (cb[2] - ca[2]) * ei;
+        AL[i] = (AA ? AA[i] : 1) * (1 - ei) + (AB ? AB[i] : 1) * ei;
+        ZZ[i] = (ZA ? ZA[i] : this.sizeV[i]) * (1 - ei) + (ZB ? ZB[i] : this.sizeV[i]) * ei;
       }
       const tinted = (i) => CR[i] < 250 || CG[i] < 250 || CBl[i] < 250;
       const rgb = (r, gg, b, a) => 'rgba(' + (r | 0) + ',' + (gg | 0) + ',' + (b | 0) + ',' + a.toFixed(3) + ')';
