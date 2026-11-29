@@ -1,119 +1,265 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="#f8f8f4" name="theme-color"/>
-<meta content="Jennifer Zhu — statistics and health data science background, with interests in quantitative imaging, statistical modeling, machine learning, and neuroscience." name="description"/>
-<meta content="Jennifer Zhu | Computational Biomedical Research" property="og:title"/>
-<meta content="Research interests in computational biomedical science, medical imaging, statistical modeling, and machine learning." property="og:description"/>
-<meta content="website" property="og:type"/>
-<meta content="https://jengithubb.github.io/" property="og:url"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#dfe8f6"/>
+<meta name="description" content="Jennifer Zhu — statistics and health data science background, applying quantitative imaging, statistical modeling and machine learning to biomedical research."/>
+<meta property="og:title" content="Jennifer Zhu | Computational Biomedical Research"/>
+<meta property="og:description" content="Computational biomedical research: medical imaging, statistical modeling, machine learning, neuroscience."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://jengithubb.github.io/"/>
 <title>Jennifer Zhu | Computational Biomedical Research</title>
-<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="styles.css" rel="stylesheet"/>
-<script defer="" src="script.js"></script>
-<link href="homepage-v4.css" rel="stylesheet"/><link href="design-ac-v7.css" rel="stylesheet"/><link href="design-v8.css" rel="stylesheet"/><link href="design-v9.css" rel="stylesheet"/><link href="site-v10.css" rel="stylesheet"/></head>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"/>
+<link rel="stylesheet" href="assets/css/site.css?v=9"/>
+<script>document.documentElement.classList.add('js');</script>
+<script defer src="assets/js/network.js?v=9"></script>
+<script defer src="assets/js/main.js?v=9"></script>
+</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header" id="top">
-<div class="container nav-shell">
-<a aria-label="Jennifer Zhu home" class="wordmark" href="index.html#top">J<span class="wordmark-dot">.</span>Z</a>
-<nav aria-label="Main navigation" class="site-nav" id="nav"><a aria-current="page" href="index.html#top">Home</a><a href="research.html">Research</a><a href="projects.html">Projects</a><a href="cv.html">Background</a><a href="index.html#contact">Contact</a></nav>
-<a class="nav-cta" href="mailto:jenniferzhu17@gmail.com">Email me ↗</a>
-<button aria-controls="nav" aria-expanded="false" aria-label="Toggle menu" class="menu-toggle"><span></span><span></span></button>
+
+<!-- One shared 3D network sits behind the whole page and re-forms per section -->
+<div class="stage" aria-hidden="true">
+  <canvas id="net"></canvas>
 </div>
+<div class="hub-layer" id="hubs" aria-label="Research and projects"></div>
+<aside class="hub-card" id="hubCard" aria-live="polite" hidden></aside>
+
+<header class="nav" id="top">
+  <a class="mark" href="#top" aria-label="Jennifer Zhu, back to top">J<i>.</i>Z</a>
+  <nav class="nav-links" id="navLinks" aria-label="Main">
+    <a href="#research" data-spy>Research</a>
+    <a href="#projects" data-spy>Projects</a>
+    <a href="#experience" data-spy>Experience</a>
+    <a href="#methods" data-spy>Methods</a>
+    <a href="#contact" data-spy>Contact</a>
+  </nav>
+  <div class="nav-end">
+    <a class="btn btn-dark btn-sm" href="mailto:jenniferzhu17@gmail.com">Email me <span aria-hidden="true">↗</span></a>
+    <button class="menu-btn" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
+  </div>
 </header>
+
+<div class="dots" aria-hidden="true" id="dots"></div>
+
 <main id="main">
-<section aria-labelledby="hero-title" class="hero container">
-<div class="hero-copy">
-<div class="eyebrow">COMPUTATIONAL BIOMEDICAL RESEARCH</div>
-<p class="hero-intro">Hello, I’m</p>
-<h1 id="hero-title">Jennifer <span>Zhu.</span></h1>
-<p class="hero-lead">Using <em>computation</em> to understand biology and human health.</p>
-<p class="hero-desc">With a background in statistics and health data science, my work focuses on applying quantitative imaging, computational methods, and statistical modeling to biomedical research. I am particularly interested in machine learning, deep learning, and AI-driven approaches to understanding complex biological and clinical questions. My broader research interests include computational bioengineering, neuroscience, and brain–computer interfaces (BCI).</p>
-<div class="hero-actions"><a class="button primary" href="research.html">Explore my research <span aria-hidden="true">↗</span></a><a class="button secondary" href="cv.html">Background &amp; Experience <span aria-hidden="true">→</span></a></div><div class="v4-opportunity"><span aria-hidden="true" class="v4-open-dot"></span><div><strong>Open to research opportunities</strong><p>Computational biomedical research · data science · medical imaging · machine learning <a href="#contact">Get in touch ↗</a></p></div></div>
-<div class="hero-affiliation"><span class="mini-rule"></span><span><strong>M.S. Health Data Science · UCSF</strong><br/>B.S. Statistics · San Francisco State University</span></div>
-</div>
-<div aria-label="Interactive map of my research directions" class="hero-art v9-constellation">
-<div class="v9-map-header"><span class="v9-kicker">RESEARCH CONSTELLATION</span><span class="v9-map-instruct"><span class="v9-pulse"></span> SELECT A FIELD ↗</span></div>
-<svg aria-hidden="true" class="v9-map-paths" fill="none" preserveaspectratio="none" viewbox="0 0 500 630">
-<path d="M250 290C197 238 160 172 119 130"></path>
-<path d="M250 290C298 215 337 172 391 128"></path>
-<path d="M250 290C192 318 130 365 105 413"></path>
-<path d="M250 290C318 310 373 358 407 410"></path>
-<path d="M250 290C250 378 249 450 250 534"></path>
-<ellipse cx="250" cy="290" rx="170" ry="204" transform="rotate(-28 250 290)"></ellipse>
-<ellipse cx="250" cy="290" rx="118" ry="154" transform="rotate(34 250 290)"></ellipse>
-<circle cx="250" cy="290" fill="#7ea995" r="3" stroke="none"></circle>
-<circle cx="118" cy="130" fill="#81b89e" r="4" stroke="none"></circle>
-<circle cx="391" cy="128" fill="#b59dcf" r="4" stroke="none"></circle>
-<circle cx="105" cy="413" fill="#a2b9d9" r="4" stroke="none"></circle>
-<circle cx="407" cy="410" fill="#d9a78f" r="4" stroke="none"></circle>
-<circle cx="250" cy="534" fill="#9eb4a8" r="4" stroke="none"></circle>
-</svg>
-<div aria-hidden="true" class="v9-sprinkle v9-sprinkle-a">✺</div><div aria-hidden="true" class="v9-sprinkle v9-sprinkle-b">✦</div><div aria-hidden="true" class="v9-sprinkle v9-sprinkle-c">⋆</div>
-<div aria-live="polite" class="v9-map-core"><span class="v9-core-overline">A FIELD OF POSSIBILITIES</span><strong>Computational<br/><em>biomedical</em><br/>research</strong><span class="v9-core-foot">Explore the connections</span></div>
-<a aria-label="Explore medical imaging research" class="v9-node v9-node-imaging" data-desc="Quantitative MRI &amp; radiopathomics" data-overline="01 / IMAGING" data-title="Medical imaging" href="research.html"><span aria-hidden="true" class="v9-node-symbol">◉</span><strong>Medical<br/>Imaging</strong><span aria-hidden="true" class="v9-node-arrow">↗</span></a>
-<a aria-label="Explore statistics and biostatistics" class="v9-node v9-node-stats" data-desc="Survival &amp; Bayesian modeling" data-overline="02 / INFERENCE" data-title="Biostatistics" href="metabric.html"><span aria-hidden="true" class="v9-node-symbol">∑</span><strong>Statistics &amp;<br/>Biostatistics</strong><span aria-hidden="true" class="v9-node-arrow">↗</span></a>
-<a aria-label="Explore machine learning projects" class="v9-node v9-node-ml" data-desc="Classification &amp; feature analysis" data-overline="03 / PATTERNS" data-title="Machine learning" href="projects.html"><span aria-hidden="true" class="v9-node-symbol">✣</span><strong>Machine<br/>Learning</strong><span aria-hidden="true" class="v9-node-arrow">↗</span></a>
-<a aria-label="Explore deep learning and AI coursework" class="v9-node v9-node-ai" data-desc="CNNs &amp; Transformer foundations" data-overline="04 / NETWORKS" data-title="Deep learning &amp; AI" href="transformer-llm.html"><span aria-hidden="true" class="v9-node-symbol">⌁</span><strong>Deep Learning<br/>&amp; AI</strong><span aria-hidden="true" class="v9-node-arrow">↗</span></a>
-<a aria-label="Explore neuroscience and BCI interests" class="v9-node v9-node-neuro" data-desc="An emerging research direction" data-overline="05 / EXPLORATION" data-title="Neuroscience &amp; BCI" href="cv.html#research-interests"><span aria-hidden="true" class="v9-node-symbol">✧</span><strong>Neuroscience<br/>&amp; BCI</strong><span aria-hidden="true" class="v9-node-arrow">↗</span></a>
-<div class="v9-map-footnote">HOVER TO DISCOVER <span aria-hidden="true">·</span> CLICK TO EXPLORE</div>
-</div>
-</section>
-<section class="section section-muted ac-color-research" id="research"><div class="container"><div class="section-heading"><span class="section-index">01 / FEATURED RESEARCH · UCSF LUPO LAB</span><h2>Imaging, computation, <span class="soft">and clinical questions.</span></h2></div><div class="v3-feature"><div class="v3-method-diagram"><div class="diagram-head"><span>RESEARCH WORKFLOW</span></div><div class="method-timepoints"><span>Pre-RT</span><span>Post-RT</span><span>Pre-progression</span><span>Progression</span></div><div class="method-arrow">LONGITUDINAL MRI &amp; RADIOPATHOMIC MAPS ↓</div><div class="method-branches"><div><span class="branch-id">A / REGION-BASED</span><strong>ROI feature profiles</strong><small>Distributions · heterogeneity · volumetrics</small></div><div><span class="branch-id">B / THRESHOLD-BASED</span><strong>Abnormal-region quantification</strong><small>Thresholding · morphology · volume</small></div></div><div class="method-arrow">↓ CLINICAL &amp; STATISTICAL ANALYSIS</div><div class="method-outcome">Survival outcomes · longitudinal change · reproducible analysis</div></div><div class="research-copy"><div class="pill">FIRST-AUTHOR MANUSCRIPT IN PREPARATION</div><h3>Longitudinal Radiopathomic Analysis in Glioblastoma</h3><p>I examine quantitative imaging features across clinically defined timepoints, using pathology-informed maps and conventional tumor regions to investigate how tumor characteristics evolve over time.</p><div class="research-points"><div><span>01</span><p><strong>Analysis design:</strong> Developed complementary ROI-based and threshold-based strategies for extracting longitudinal imaging features.</p></div><div><span>02</span><p><strong>Quality &amp; quantification:</strong> Worked with preprocessing, image alignment, segmentation QC, intensity normalization, threshold selection, and volumetric measurements.</p></div><div><span>03</span><p><strong>Statistical research:</strong> Conducted survival and regression analyses with multivariable adjustment and multiple-testing correction, and prepared manuscript figures.</p></div></div><div class="tag-row"><span>Python</span><span>Quantitative MRI</span><span>Feature Engineering</span><span>Cox Regression</span><span>Kaplan–Meier</span></div><a class="text-link research-cta" href="research.html">Read the research overview <span>↗</span></a></div></div></div></section><section class="section container ac-color-about" id="about">
-<div class="section-heading"><span class="section-index">02 / ABOUT &amp; RESEARCH DIRECTION</span><h2>A rigorous foundation. <span class="soft">An open research horizon.</span></h2></div>
-<div class="about-layout"><p class="about-highlight">I bring <strong>statistical reasoning and computational workflows</strong> to biomedical problems, from images and longitudinal measurements to interpretable evidence.</p><div class="about-detail"><p>I completed an M.S. in Health Data Science at UCSF after undergraduate training in statistics. My experience combines quantitative imaging, statistical inference, applied machine learning projects, reproducible code, and communicating results through scientific figures.</p><p>My broader interests include medical imaging, machine learning for biomedical data, computational bioengineering, and neuroscience. I am building foundational knowledge in neural signal processing and brain–computer interfaces as future research directions.</p><a class="text-link" href="#experience">Education &amp; experience <span>↗</span></a></div></div>
-</section>
-<section class="section container ac-color-projects" id="projects"><div class="section-heading heading-with-action"><div><span class="section-index">03 / SELECTED PROJECTS</span><h2>Featured <span class="soft">projects.</span></h2></div><a class="text-link" href="projects.html">Explore all project details ↗</a></div>
-<div class="project-grid">
-<article class="project-card"><div class="project-art visual-cells"><div class="cell c1"></div><div class="cell c2"></div><div class="cell c3"></div><div class="cell c4"></div><div class="cell c5"></div><span class="figure-number">01 / DEEP LEARNING</span></div><div class="project-body"><div class="project-meta">COMPUTER VISION <span>↗</span></div><h3><a href="bloodmnist.html">Blood Cell Image Classification ↗</a></h3><p>Built a PyTorch CNN and a random forest baseline to classify eight blood cell categories in BloodMNIST, achieving 90.76% test accuracy with the CNN.</p><div class="tag-row"><span>PyTorch</span><span>scikit-learn</span><span>MedMNIST</span></div></div></article>
-<article class="project-card"><div class="project-art visual-survival"><svg aria-hidden="true" viewbox="0 0 500 300"><g stroke="#d5dfd8" stroke-width="1"><path d="M58 40V247H458M58 92H458M58 144H458M58 196H458M138 40V247M218 40V247M298 40V247M378 40V247" fill="none"></path></g><path d="M58 62H105V68H143V91H195V107H235V122H276V147H329V158H380V174H430V192H458" fill="none" stroke="#3d8071" stroke-linejoin="round" stroke-width="4"></path><path d="M58 62H94V83H130V115H163V139H214V162H250V185H304V205H361V223H415V239H458" fill="none" stroke="#b5aa8b" stroke-linejoin="round" stroke-width="4"></path></svg><span class="figure-number">02 / CLINICAL STATISTICS</span></div><div class="project-body"><div class="project-meta">SURVIVAL ANALYSIS <span>↗</span></div><h3><a href="metabric.html">Breast Cancer Recurrence &amp; Hormone Therapy ↗</a></h3><p>Studied recurrence-free survival in the METABRIC cohort using Cox proportional hazards models, multiple imputation, and Kaplan–Meier analysis.</p><div class="tag-row"><span>R</span><span>Cox Regression</span><span>METABRIC</span></div></div></article>
-<article class="project-card"><div class="project-art visual-bayes"><svg aria-hidden="true" viewbox="0 0 500 300"><g stroke="#d5dfd8" stroke-width="1"><path d="M48 244H455M48 55V244M48 194H455M48 144H455M48 94H455" fill="none"></path></g><g fill="none" stroke-width="4"><path d="M55 240C123 240 137 238 166 205C200 169 209 86 253 86C295 86 309 169 344 205C380 240 401 240 449 240" stroke="#538978"></path><path d="M55 240C112 240 148 237 193 216C235 197 260 129 305 129C356 129 372 205 448 240" stroke="#b5aa8b"></path></g><path d="M253 86V243" stroke="#538978" stroke-dasharray="5 6" stroke-width="2"></path></svg><span class="figure-number">03 / BAYESIAN INFERENCE</span></div><div class="project-body"><div class="project-meta">STATISTICAL MODELING <span>↗</span></div><h3><a href="bayesian.html">Bayesian Modeling of Treatment Response ↗</a></h3><p>Modeled pathologic complete response using breast MRI features and molecular subtype, with posterior predictive diagnostics and model comparison.</p><div class="tag-row"><span>R</span><span>brms</span><span>Bayesian Logistic Regression</span></div></div></article>
-<article class="project-card"><div class="project-art visual-pca"><svg aria-hidden="true" viewbox="0 0 500 300"><g fill="#a4c7b2" opacity=".9"><circle cx="78" cy="173" r="16"></circle><circle cx="124" cy="130" r="9"></circle><circle cx="145" cy="197" r="11"></circle><circle cx="184" cy="150" r="18"></circle><circle cx="215" cy="199" r="10"></circle></g><g fill="#b5acc4"><circle cx="300" cy="100" r="9"></circle><circle cx="339" cy="148" r="13"></circle><circle cx="384" cy="101" r="18"></circle><circle cx="404" cy="183" r="10"></circle></g><ellipse cx="148" cy="161" fill="none" rx="122" ry="66" stroke="#43836a" stroke-width="3" transform="rotate(-19 148 161)"></ellipse><ellipse cx="360" cy="142" fill="none" rx="97" ry="75" stroke="#a99bbd" stroke-width="3" transform="rotate(31 360 142)"></ellipse></svg><span class="figure-number">04 / STATISTICAL LEARNING</span></div><div class="project-body"><div class="project-meta">DIMENSIONALITY REDUCTION <span>↗</span></div><h3><a href="pca-qda.html">Breast Tumor Classification with PCA &amp; QDA ↗</a></h3><p>Combined principal component analysis with quadratic discriminant analysis to classify benign and malignant breast tumors using cellular morphology features.</p><div class="tag-row"><span>PCA</span><span>QDA</span><span>Wisconsin Breast Cancer</span></div></div></article></div>
-<p class="project-footnote"><a class="text-link" href="transformer-llm.html">Also exploring neural-network architectures, LLM prompting &amp; Transformer foundations ↗</a></p>
-</section>
-<section class="section section-muted ac-color-experience" id="experience"><div class="container"><div class="section-heading"><span class="section-index">04 / EXPERIENCE &amp; EDUCATION</span><h2>Experience &amp; <span class="soft">education.</span></h2></div><div class="timeline">
-<div class="timeline-row"><div class="timeline-date">2025 — PRESENT</div><div class="timeline-content"><span class="timeline-kind">RESEARCH</span><h3>Graduate Student Researcher · Lupo Lab</h3><p>University of California, San Francisco</p><p class="timeline-detail">Quantitative MRI analysis, radiopathomic imaging, longitudinal datasets, and clinical outcomes in glioblastoma.</p></div></div>
-<div class="timeline-row"><div class="timeline-date">FALL 2025</div><div class="timeline-content"><span class="timeline-kind">TEACHING</span><h3>Teaching Assistant · Programming for Health Data Science in R II</h3><p>University of California, San Francisco</p><p class="timeline-detail">Held R programming office hours, graded coursework, answered statistical questions, and helped students debug code and build reproducible analyses.</p></div></div>
-<div class="timeline-row"><div class="timeline-date">2024 — 2026</div><div class="timeline-content"><span class="timeline-kind">EDUCATION</span><h3>M.S. in Health Data Science</h3><p>University of California, San Francisco</p></div></div>
-<div class="timeline-row"><div class="timeline-date">UNDERGRADUATE</div><div class="timeline-content"><span class="timeline-kind">EDUCATION</span><h3>B.S. in Statistics</h3><p>San Francisco State University</p></div></div>
-</div></div></section>
-<section class="section container ac-methods-section ac-color-methods v9-methods" id="skills">
-<div class="section-heading"><span class="section-index">05 / METHODS &amp; TOOLS</span><h2>Where methods <span class="soft">meet curiosity.</span></h2><p class="ac-section-lead">Different questions call for different tools. These are the approaches I bring together in biomedical research.</p></div>
-<div class="v9-methods-layout">
-<article class="v9-method-tile v9-method-stat"><div class="v9-method-head"><span>01 / INFERENCE</span><span aria-hidden="true" class="v9-tile-glyph">∫</span></div><h3>Statistics &amp;<br/>Biostatistics</h3><p>From clinical outcomes to uncertainty-aware inference.</p><ul><li>Survival &amp; Cox regression</li><li>Bayesian inference &amp; MCMC</li><li>Multiple imputation &amp; diagnostics</li></ul><a class="v9-method-link" href="metabric.html">See survival analysis ↗</a></article>
-<article class="v9-method-tile v9-method-ml"><div class="v9-method-head"><span>02 / PATTERNS</span><span aria-hidden="true" class="v9-tile-glyph">✣</span></div><h3>Machine<br/>Learning</h3><p>Building models, testing assumptions, interpreting performance.</p><ul><li>Random Forest &amp; XGBoost</li><li>PCA, QDA &amp; feature engineering</li><li>Cross-validation &amp; model evaluation</li></ul><a class="v9-method-link" href="projects.html">Explore ML projects ↗</a></article>
-<article class="v9-method-tile v9-method-imaging"><div class="v9-method-head"><span>03 / SIGNALS &amp; IMAGES</span><span aria-hidden="true" class="v9-tile-glyph">◎</span></div><h3>Biomedical<br/>Imaging</h3><p>Turning complex MRI data into interpretable features.</p><ul><li>Quantitative MRI &amp; NIfTI</li><li>ROI features &amp; radiopathomic maps</li><li>Longitudinal analysis &amp; QC</li></ul><a class="v9-method-link" href="research.html">Explore my research ↗</a></article>
-<article class="v9-method-tile v9-method-dl"><div class="v9-method-head"><span>04 / LEARNING SYSTEMS</span><span aria-hidden="true" class="v9-tile-glyph">⌁</span></div><h3>Deep Learning<br/>&amp; AI</h3><p>Neural-network experiments and emerging model architectures.</p><ul><li>PyTorch &amp; TensorFlow/Keras</li><li>CNNs, regularization &amp; residual networks</li><li>Transformer &amp; LLM foundations</li></ul><a class="v9-method-link" href="transformer-llm.html">View explorations ↗</a></article>
-</div>
-<div class="v9-tools-strip"><div class="v9-tools-intro"><span aria-hidden="true" class="v9-tools-symbol">{ }</span><div><strong>Scientific computing &amp; visualization</strong><p>Supporting the full path from data to figures.</p></div></div><div class="v9-tools-list"><span>Python</span><span>R</span><span>SQL</span><span>pandas</span><span>scikit-learn</span><span>Matplotlib</span><span>ggplot2</span><span>Git</span><span>Jupyter</span></div></div>
-</section>
-<section class="contact-section" id="contact"><div class="container contact-inner"><div><span class="section-index light">06 / CONTACT</span><h2>Let's connect through<br/><em>research &amp; ideas.</em></h2><p>I welcome conversations about computational biomedical research, imaging, statistical analysis, and interdisciplinary research opportunities.</p><div class="contact-links"><a href="mailto:jenniferzhu17@gmail.com">Email ↗</a><a href="https://github.com/jengithubb" rel="noopener noreferrer" target="_blank">GitHub ↗</a><a href="cv.html">Background &amp; Experience ↗</a></div></div><div aria-hidden="true" class="contact-symbol">J<span>.</span>Z</div></div></section>
+
+  <!-- 01 · HERO -->
+  <section class="screen hero" id="home"
+    data-shape="brain" data-x="0.70" data-y="0.50" data-scale="0.33" data-yaw="-1.3" data-pitch="0.06" data-link="0.2" data-orbits="1" data-hubs="1"
+    data-mx="0.5" data-my="0.34" data-mscale="0.3">
+    <div class="wrap hero-copy">
+      <p class="eyebrow">Computational biomedical research</p>
+      <p class="hello">Hello, I’m</p>
+      <h1>Jennifer <span class="grad">Zhu.</span></h1>
+      <p class="lead">Using <em class="grad-serif">computation</em> to understand biology and human health.</p>
+      <p class="bio">With a background in statistics and health data science, I apply quantitative imaging, computational methods and statistical modeling to biomedical research — with interests in machine learning, deep learning, computational bioengineering, neuroscience and brain–computer interfaces.</p>
+      <div class="actions">
+        <a class="btn btn-dark" href="#research">Explore my research <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-glass" href="cv.html">Background &amp; Experience <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="meta">
+        <span class="open"><span class="pulse"></span>Open to research opportunities</span>
+        <span><strong>M.S. Health Data Science · UCSF</strong> · B.S. Statistics · SFSU</span>
+      </div>
+      <ul class="hub-list" id="hubList" aria-label="Research and projects"></ul>
+    </div>
+    <p class="hint hint-left">Scroll <span aria-hidden="true">↓</span></p>
+    <p class="hint hint-right">Hover a research direction · see its projects</p>
+  </section>
+
+  <!-- 02–04 · RESEARCH — the brain splits into timepoints, opens into slices, and flows into a model -->
+  <div class="research-group">
+  <section class="screen research r1" id="research" data-nav="research"
+    data-shape="timeline" data-x="0.5" data-y="0.53" data-scale="0.31" data-yaw="-0.16" data-pitch="0.16" data-sway="0.06" data-link="0.12"
+    data-mx="0.5" data-my="0.34" data-mscale="0.205">
+    <div class="wrap r-layout">
+      <header class="r-head">
+        <p class="eyebrow">01 — Featured research · UCSF Lupo Lab</p>
+        <h2>Following a tumor <em>across four timepoints.</em></h2>
+        <p class="r-sub">Longitudinal radiopathomic analysis in glioblastoma — first-author manuscript in preparation.</p>
+      </header>
+      <aside class="r-card" id="tpCard" aria-live="polite">
+        <span class="r-step"></span>
+        <strong></strong>
+        <p></p>
+      </aside>
+      <div class="tp-inline" id="tpInline" role="group" aria-label="Timepoints"></div>
+    </div>
+  </section>
+
+  <section class="screen research r2" id="research-2" data-nav="research"
+    data-shape="slices" data-x="0.73" data-y="0.47" data-scale="0.34" data-yaw="0.35" data-pitch="0.3" data-sway="0.3" data-link="0.1"
+    data-mx="0.5" data-my="0.27" data-mscale="0.36">
+    <div class="wrap r-layout">
+      <div class="r-col">
+        <header class="r-head">
+          <p class="eyebrow">01 — Featured research · Feature extraction</p>
+          <h2>From scans <em>to features.</em></h2>
+          <p class="r-sub">Two complementary strategies on pathology-informed maps and conventional tumor regions — after preprocessing, alignment, segmentation QC and intensity normalization.</p>
+        </header>
+        <div class="r-modes" role="group" aria-label="Feature extraction strategy">
+          <button type="button" class="r-mode is-on" data-slice="0" aria-pressed="true" style="--c:#e83fd0"><span>A · Region-based</span><strong>Tumor-region profiling</strong><em>ROI masks · summary statistics</em></button>
+          <button type="button" class="r-mode" data-slice="1" aria-pressed="false" style="--c:#ff4d5e"><span>B · Threshold-based</span><strong>Abnormal-region quantification</strong><em>Thresholding · morphology · volume</em></button>
+        </div>
+        <div class="r-slice">
+          <canvas id="slice2d" width="240" height="260" aria-label="Illustrative middle slice of the map"></canvas>
+          <div class="r-slice-side">
+            <span class="r-tag">Middle slice · illustrative map</span>
+            <ul class="legend">
+              <li><i style="background:#19c46b"></i>Normal-appearing tissue</li>
+              <li><i style="background:#ff4d5e"></i><span id="redLabel">Inside the tumor ROI</span></li>
+              <li class="roi-only"><i class="bar" style="background:#e83fd0"></i>ROI contour</li>
+            </ul>
+            <label class="thr" hidden>Intensity threshold · <b id="thrVal">0.62</b>
+              <input type="range" id="thr" min="40" max="95" value="62"/>
+            </label>
+            <div class="r-stat"><span>Abnormal voxels · all slices</span><strong id="voxStat">—</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen research r3" id="research-3" data-nav="research"
+    data-shape="cox" data-x="0.27" data-y="0.47" data-scale="0.36" data-yaw="0.28" data-pitch="0.12" data-sway="0.22" data-link="0.1"
+    data-mx="0.5" data-my="0.28" data-mscale="0.36">
+    <div class="wrap r-layout">
+      <div class="r-col r-col-right">
+        <header class="r-head">
+          <p class="eyebrow">01 — Featured research · Outcome modeling</p>
+          <h2>From features <em>to outcomes.</em></h2>
+        </header>
+        <div class="formula">
+          <span class="r-tag">Cox proportional hazards · hover a term</span>
+          <p class="eq"><span><i>h</i>(<i>t</i> | <b>x</b>) = <i>h</i><sub>0</sub>(<i>t</i>) · exp(</span><button type="button" class="term" data-term="0" style="--c:#2f6bff">β<sub>1</sub>x<sub>1</sub></button><span>+</span><button type="button" class="term" data-term="1" style="--c:#8b5cff">β<sub>2</sub>x<sub>2</sub></button><span>+</span><button type="button" class="term" data-term="2" style="--c:#13a596">β<sub>3</sub>x<sub>3</sub></button><span>)</span></p>
+          <p class="term-desc" id="termDesc">Each covariate x<sub>j</sub> shifts the log-hazard by β<sub>j</sub>.</p>
+          <p class="hr">Hazard ratio per unit of x<sub>j</sub>: <b>HR = e<sup>β<sub>j</sub></sup></b> — the baseline hazard h<sub>0</sub>(t) cancels, so the ratio is constant over time.</p>
+        </div>
+        <div class="r-steps" role="group" aria-label="Modeling steps">
+          <button type="button" class="r-stepbtn is-on" data-cox="0" aria-pressed="true"><span>Step 1</span><strong>Model</strong><em>Covariates → linear predictor</em></button>
+          <button type="button" class="r-stepbtn" data-cox="1" aria-pressed="false"><span>Step 2</span><strong>Risk score</strong><em>Rank patients by β·x</em></button>
+          <button type="button" class="r-stepbtn" data-cox="2" aria-pressed="false"><span>Step 3</span><strong>Risk groups</strong><em>Survival by group</em></button>
+        </div>
+        <p class="r-tag muted">Illustrative — variables and curves are not study results.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="wf" aria-label="Research workflow">
+    <a href="#research" class="wf-step is-on"><span>01</span><div><strong>Longitudinal MRI</strong><em>Four clinically defined timepoints</em></div></a>
+    <a href="#research-2" class="wf-step"><span>02</span><div><strong>Feature extraction</strong><em>Region-based ROI · threshold-based</em></div></a>
+    <a href="#research-3" class="wf-step"><span>03</span><div><strong>Outcome modeling</strong><em>Survival · Cox regression</em></div></a>
+  </nav>
+  </div>
+
+  <!-- 05 · PROJECTS -->
+  <section class="screen projects" id="projects"
+    data-shape="field" data-x="0.5" data-y="0.5" data-scale="0.36" data-yaw="0" data-pitch="0" data-link="0.36"
+    data-mx="0.5" data-my="0.5" data-mscale="0.26">
+    <div class="wrap">
+      <header class="r-head sec-head">
+        <p class="eyebrow">02 — Selected projects</p>
+        <h2>Applied <em>computational projects.</em></h2>
+        <p class="r-sub">The data, analytical choices and evaluation behind each project.</p>
+      </header>
+      <div class="proj-grid">
+        <article class="proj" style="--c:#0fb3d8">
+          <span class="proj-tag">Deep learning · Computer vision</span>
+          <h3>Blood cell image classification</h3>
+          <p class="proj-metric"><strong>90.76%</strong><span>CNN test accuracy</span></p>
+          <ul><li>Eight-class classification on BloodMNIST</li><li>PyTorch CNN vs. a Random Forest baseline</li><li>Class-level F1, ROC–AUC and error analysis</li></ul>
+          <div class="proj-links"><a href="bloodmnist.html">Explore project →</a><a href="https://github.com/jengithubb/BloodMNIST-Classification" target="_blank" rel="noopener noreferrer">Code ↗</a><a href="https://github.com/jengithubb/BloodMNIST-Classification/blob/main/reports/bloodmnist-report.pdf" target="_blank" rel="noopener noreferrer">Report ↗</a></div>
+        </article>
+        <article class="proj" style="--c:#8b5cff">
+          <span class="proj-tag">Survival analysis · Clinical statistics</span>
+          <h3>Hormone therapy &amp; relapse-free survival</h3>
+          <p class="proj-metric"><strong>1,497</strong><span>ER-positive patients · METABRIC</span></p>
+          <ul><li>Multiple imputation, then Kaplan–Meier estimation</li><li>Adjusted and stratified Cox models with diagnostics</li><li>Observational analysis, interpreted carefully</li></ul>
+          <div class="proj-links"><a href="metabric.html">Explore project →</a><a href="https://github.com/jengithubb/METABRIC-Survival-Analysis" target="_blank" rel="noopener noreferrer">Code ↗</a><a href="https://github.com/jengithubb/METABRIC-Survival-Analysis/blob/main/reports/metabric-survival-report.pdf" target="_blank" rel="noopener noreferrer">Report ↗</a></div>
+        </article>
+        <article class="proj" style="--c:#2f6bff">
+          <span class="proj-tag">Bayesian inference · MRI features</span>
+          <h3>Bayesian modeling of treatment response</h3>
+          <p class="proj-metric"><strong>384</strong><span>complete-case observations · I-SPY2</span></p>
+          <ul><li>MRI diameter, sphericity and receptor status</li><li>Bayesian logistic regression with brms / Stan</li><li>MCMC diagnostics, posterior intervals and LOO-CV</li></ul>
+          <div class="proj-links"><a href="bayesian.html">Explore project →</a><a href="https://github.com/jengithubb/ISPY2-Bayesian-Treatment-Response" target="_blank" rel="noopener noreferrer">Code ↗</a><a href="https://github.com/jengithubb/ISPY2-Bayesian-Treatment-Response/blob/main/reports/bayesian-treatment-response-report.pdf" target="_blank" rel="noopener noreferrer">Report ↗</a></div>
+        </article>
+        <article class="proj" style="--c:#20b26b">
+          <span class="proj-tag">Statistical learning · Classification</span>
+          <h3>Breast tumor classification with PCA &amp; QDA</h3>
+          <p class="proj-metric"><strong>93.9%</strong><span>test accuracy · 0.991 ROC–AUC</span></p>
+          <ul><li>569 samples, 30 morphological features</li><li>PCA down to 10 components</li><li>Quadratic discriminant analysis, benign vs. malignant</li></ul>
+          <div class="proj-links"><a href="pca-qda.html">Explore project →</a></div>
+        </article>
+      </div>
+      <p class="proj-more">Also: <a href="transformer-llm.html">Deep learning &amp; LLM explorations →</a> · Brain tumor classification benchmarking (logistic regression, Random Forest, XGBoost)</p>
+    </div>
+  </section>
+
+  <!-- 09 · EXPERIENCE -->
+  <section class="screen experience" id="experience"
+    data-shape="pathway" data-x="0.5" data-y="0.6" data-scale="0.27" data-yaw="-0.08" data-pitch="0.08" data-sway="0.12" data-link="0.12"
+    data-mx="0.5" data-my="0.3" data-mscale="0.2">
+    <div class="wrap">
+      <header class="r-head sec-head">
+        <p class="eyebrow">03 — Experience &amp; education</p>
+        <h2>One pathway, <em>four milestones.</em></h2>
+      </header>
+      <ol class="ms-list" id="msList">
+        <li data-ms="0"><span>2019 – 2022</span><strong>B.S. Statistics</strong><em>San Francisco State University</em></li>
+        <li data-ms="1"><span>2024 – 2026</span><strong>M.S. Health Data Science</strong><em>University of California, San Francisco</em></li>
+        <li data-ms="2"><span>Jun 2025 – present</span><strong>Graduate Student Researcher · Lupo Lab</strong><em>UCSF Radiology &amp; Biomedical Imaging — longitudinal MRI, radiopathomic maps and outcomes in glioblastoma</em></li>
+        <li data-ms="3"><span>Fall 2025</span><strong>Teaching Assistant</strong><em>Programming for Health Data Science in R II · UCSF</em></li>
+      </ol>
+      <p class="sec-cta"><a class="btn btn-glass" href="cv.html">Full background &amp; experience <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- 10 · METHODS -->
+  <section class="screen methods" id="methods"
+    data-shape="field" data-x="0.5" data-y="0.58" data-scale="0.34" data-yaw="0.4" data-pitch="0.1" data-link="0.36"
+    data-mx="0.5" data-my="0.6" data-mscale="0.24">
+    <div class="wrap">
+      <header class="r-head sec-head">
+        <p class="eyebrow">04 — Methods &amp; tools</p>
+        <h2>Where methods <em>meet curiosity.</em></h2>
+      </header>
+      <div class="m-grid">
+        <div class="m-card" style="--c:#1f4fc4"><span>01</span><strong>Programming &amp; research computing</strong><p><i>Python</i><i>R</i><i>SQL</i><i>Git</i><i>Linux</i><i>Jupyter</i><i>R Markdown</i><i>pandas · NumPy · SciPy</i><i>tidyverse</i><i>scikit-learn</i></p></div>
+        <div class="m-card" style="--c:#8b5cff"><span>02</span><strong>Statistical modeling &amp; inference</strong><p><i>Regression</i><i>Kaplan–Meier</i><i>Cox PH</i><i>Schoenfeld residuals</i><i>MICE</i><i>FDR correction</i><i>Bayesian GLMs</i><i>MCMC</i><i>Posterior checks</i><i>LOO</i></p></div>
+        <div class="m-card" style="--c:#20b26b"><span>03</span><strong>Machine learning &amp; deep learning</strong><p><i>PyTorch</i><i>TensorFlow / Keras</i><i>CNNs</i><i>Residual networks</i><i>Random Forest</i><i>XGBoost</i><i>PCA · QDA</i><i>Cross-validation</i><i>ROC–AUC · F1</i></p></div>
+        <div class="m-card" style="--c:#0fb3d8"><span>04</span><strong>Biomedical imaging &amp; visualization</strong><p><i>Longitudinal MRI</i><i>NIfTI</i><i>ROI measurement</i><i>Segmentation QC</i><i>Radiopathomic maps</i><i>matplotlib · seaborn</i><i>ggplot2</i><i>Manuscript figures</i></p></div>
+        <div class="m-card" style="--c:#13a596"><span>05</span><strong>LLM &amp; Transformer foundations</strong><p><i>LLM APIs</i><i>Zero/few-shot prompting</i><i>Multi-head attention</i><i>GPT-style blocks</i></p></div>
+        <div class="m-card" style="--c:#ff6b7a"><span>06</span><strong>Research interests</strong><p><i>Computational bioengineering</i><i>Biomedical AI</i><i>Computational neuroscience</i><i>Neural decoding</i><i>Brain–computer interfaces</i></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · CONTACT -->
+  <section class="screen contact" id="contact"
+    data-shape="brain" data-x="0.5" data-y="0.30" data-scale="0.2" data-yaw="-1.3" data-pitch="0.06" data-link="0.2" data-orbits="1"
+    data-mx="0.5" data-my="0.24" data-mscale="0.2">
+    <div class="wrap contact-copy">
+      <p class="eyebrow">05 — Contact</p>
+      <h2>Let’s connect through <em class="grad-serif">research &amp; ideas.</em></h2>
+      <p>I welcome conversations about computational biomedical research, imaging, statistical analysis, and interdisciplinary research opportunities.</p>
+      <div class="actions center">
+        <button class="btn btn-dark" type="button" id="copyEmail" data-email="jenniferzhu17@gmail.com">jenniferzhu17@gmail.com <span aria-hidden="true">⧉</span></button>
+        <a class="btn btn-glass" href="https://github.com/jengithubb" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-glass" href="cv.html">CV <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <footer class="foot wrap">
+      <span>© <span id="year">2026</span> Jennifer Zhu</span>
+      <span>Designed for curiosity, built for discovery.</span>
+    </footer>
+  </section>
 </main>
-<footer><div class="container footer-inner"><span>© <span id="year">2026</span> Jennifer Zhu</span><span>Designed for curiosity, built for discovery.</span><a href="#top">Back to top ↑</a></div></footer>
-<script>document.addEventListener('DOMContentLoaded', () => {
- const map = document.querySelector('.v9-constellation');
- if (!map) return;
- const core = map.querySelector('.v9-map-core');
- const initial = core.innerHTML;
- const links = map.querySelectorAll('.v9-node');
- function highlight(node) {
-   core.innerHTML = '<span class="v9-core-overline">' + node.dataset.overline + '</span>' +
-     '<strong>' + node.dataset.title + '</strong><span class="v9-core-foot">' + node.dataset.desc + '</span>';
-   map.classList.add('v9-is-active');
- }
- function reset() { core.innerHTML = initial; map.classList.remove('v9-is-active'); }
- links.forEach(node => {
-   node.addEventListener('mouseenter', () => highlight(node));
-   node.addEventListener('focus', () => highlight(node));
-   node.addEventListener('mouseleave', reset);
-   node.addEventListener('blur', reset);
- });
-});</script></body>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
 </html>
