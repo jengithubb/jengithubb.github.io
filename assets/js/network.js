@@ -11,15 +11,34 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /* ---------- shapes (object units, roughly −1…1) ---------- */
+  // Gyri pattern: a warped interference of waves, positive on the crests of the folds.
+  const fold = (ax, y, z) => Math.sin(z * 11 + 2.2 * Math.sin(y * 7 + ax * 5)) * Math.sin(y * 10 + 1.8 * Math.sin(z * 8));
+  // Brain as a signed distance field (z = front, y = up, x = left/right).
+  // Lobes are blended with small radii so the creases between them stay visible.
   function brainSdf(x, y, z) {
     const sdE = (px, py, pz, rx, ry, rz) => { const k0 = Math.hypot(px / rx, py / ry, pz / rz), k1 = Math.hypot(px / (rx * rx), py / (ry * ry), pz / (rz * rz)); return k0 * (k0 - 1) / k1; };
     const smin = (a, b, k) => { const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h); };
+    const smax = (a, b, k) => -smin(-a, -b, k);
+    const seg = (py, pz, y0, z0, y1, z1) => { const vy = y1 - y0, vz = z1 - z0, t = clamp(((py - y0) * vy + (pz - z0) * vz) / (vy * vy + vz * vz), 0, 1); return Math.hypot(py - y0 - vy * t, pz - z0 - vz * t); };
     const ax = Math.abs(x);
-    let h = sdE(ax - 0.42, y - 0.08, z, 0.46, 0.54, 0.92);
-    h = smin(h, sdE(ax - 0.44, y + 0.24, z - 0.2, 0.32, 0.26, 0.5), 0.12);
-    const cb = sdE(x, y + 0.36, z + 0.62, 0.56, 0.25, 0.34);
-    const sy = clamp(y, -0.82, -0.42), sz = -0.22 + (sy + 0.42) / -0.4 * 0.12;
-    return smin(smin(h, cb, 0.08), Math.hypot(x, y - sy, z - sz) - 0.1, 0.1);
+    // cerebrum: parietal dome + rounder frontal and occipital poles
+    let h = sdE(ax - 0.36, y - 0.16, z + 0.02, 0.4, 0.48, 0.9);
+    h = smin(h, sdE(ax - 0.34, y - 0.04, z - 0.48, 0.36, 0.4, 0.42), 0.1);
+    h = smin(h, sdE(ax - 0.32, y - 0.02, z + 0.58, 0.32, 0.34, 0.34), 0.1);
+    // temporal lobe hangs below the frontal lobe, joined with a tight blend (leaves the notch)
+    h = smin(h, sdE(ax - 0.42, y + 0.34, z - 0.1, 0.26, 0.19, 0.46), 0.03);
+    // lateral (Sylvian) fissure and central sulcus, carved only on the outer surface
+    const lat = clamp((ax - 0.2) / 0.12, 0, 1);
+    h = smax(h, 0.04 - seg(y, z, -0.16, 0.5, 0.08, -0.24) - (1 - lat), 0.02);
+    h = smax(h, 0.026 - seg(y, z, 0.62, -0.02, 0.1, 0.2) - (1 - lat), 0.015);
+    // gyri: gentle folds over the cerebral surface
+    h += 0.03 * fold(ax, y, z);
+    // cerebellum with fine folia, tucked under the occipital lobe
+    const cb = sdE(x, y + 0.5, z + 0.56, 0.44, 0.18, 0.27) + 0.008 * Math.sin(y * 70 + z * 8);
+    h = smin(h, cb, 0.02);
+    // brainstem
+    const sy = clamp(y, -0.92, -0.38), sz = -0.2 + (sy + 0.38) / -0.54 * 0.12;
+    return smin(h, Math.hypot(x, y - sy, z - sz) - 0.085, 0.06);
   }
   function surfPoint() {
     let x = R() * 2 - 1, y = R() * 1.8 - 1.0, z = (R() * 2 - 1) * 1.05;
@@ -35,6 +54,7 @@
       const P = [], minD = 0.0095 * Math.pow(430 / N, 0.66); let tries = 0;
       while (P.length < N && tries < 30000) {
         tries++; const p = surfPoint(); if (!p) continue;
+        if (p[1] > -0.3 && fold(Math.abs(p[0]), p[1], p[2]) < 0.05 && R() < 0.62) continue;
         let ok = true; for (const q of P) { if ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 < minD) { ok = false; break; } }
         if (ok) P.push(p);
       }
@@ -421,7 +441,7 @@
       const ss = (x) => x * x * (3 - 2 * x), stag = (d) => ss(clamp((ff - d * 0.28) / 0.72, 0, 1));
       const A = this.cfg[ia], B = this.cfg[ib], pa = this.place(A), pb = this.place(B);
       const L = (a, b) => a + (b - a) * e;
-      const PX = this.mobile ? 0.35 : 0.5, cyA = pa.cy - (y - this.tops[ia]) * PX, cyB = ia === ib ? cyA : pb.cy + (this.tops[ib] - y) * PX;
+      const PX = this.mobile ? 0.35 : 1, cyA = pa.cy - (y - this.tops[ia]) * PX, cyB = ia === ib ? cyA : pb.cy + (this.tops[ib] - y) * PX;
       const cx = L(pa.cx, pb.cx), cy = L(cyA, cyB), sc = L(pa.sc, pb.sc), link = L(A.link, B.link);
       const mid = 1 - 0.38 * Math.sin(Math.PI * e);
       const dom = e < 0.5 ? ia : ib; if (dom !== this.domIdx) { this.domIdx = dom; if (this.onSection) this.onSection(dom); }
@@ -535,9 +555,9 @@
 
       // shape-specific drawing (axes, slice outlines, labels) and DOM labels pinned to the shape
       const wOf = {}; wOf[A.shape] = (wOf[A.shape] || 0) + (1 - e); wOf[B.shape] = (wOf[B.shape] || 0) + e;
-      for (const k in wOf) { const S = this.S[k], w = clamp((wOf[k] - 0.35) / 0.65, 0, 1); if (S.decor && w > 0.01) { g.save(); S.decor(g, proj, w, t, st8, this); g.restore(); } }
+      for (const k in wOf) { const S = this.S[k], w = clamp((wOf[k] - 0.5) / 0.5, 0, 1); if (S.decor && w > 0.01) { g.save(); S.decor(g, proj, w, t, st8, this); g.restore(); } }
       for (const an of this.anchors) {
-        const w = this.mobile ? 0 : clamp(((wOf[an.shape] || 0) - 0.72) / 0.28, 0, 1), p = proj(...an.pos());
+        const w = this.mobile ? 0 : clamp(((wOf[an.shape] || 0) - 0.85) / 0.15, 0, 1), p = proj(...an.pos());
         an.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,-50%)';
         an.el.style.opacity = w.toFixed(3); an.el.style.pointerEvents = w > 0.6 ? 'auto' : 'none'; an.el.tabIndex = w > 0.6 ? 0 : -1;
       }

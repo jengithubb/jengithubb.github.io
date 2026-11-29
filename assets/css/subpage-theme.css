@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Subpage theme bridge — brings the legacy subpages (CV, research, projects,
+   case studies) onto the redesign's light-blue look. Loaded last on each page.
+   ========================================================================== */
+:root {
+  --ink: #0d1a3a; --muted: #5a6684; --green: #1f4fc4; --light: #eef3fb; --paper: #fff;
+  --border: rgba(13, 26, 58, 0.12); --sage: rgba(255, 255, 255, 0.6); --serif: "Instrument Serif", Georgia, serif;
+  --v10-ink: #0d1a3a; --v10-muted: #44506e; --v10-lilac: #ece8ff; --v10-peach: #e8f0ff; --v10-sage: #e4f0ff; --v10-blue: #e3eefc;
+  --focus-ink: #0d1a3a; --focus-green: #1f4fc4; --focus-body: #44506e; --focus-muted: #5a6684;
+  --jz-ink: #0d1a3a; --jz-ink-2: #44506e; --jz-accent: #1f4fc4;
+  --jz-glass: rgba(255, 255, 255, 0.64); --jz-line: rgba(255, 255, 255, 0.86);
+  --jz-shadow: 0 24px 50px -30px rgba(20, 50, 120, 0.45);
+}
+html { background: #dfe8f6; }
+body {
+  background:
+    radial-gradient(900px 600px at 85% 8%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(800px 700px at 10% 90%, rgba(120, 160, 230, 0.28), transparent 60%),
+    linear-gradient(160deg, #eef3fb 0%, #dfe8f6 45%, #c6d6ef 100%) fixed !important;
+  color: var(--jz-ink) !important;
+  font-family: "Inter Tight", system-ui, -apple-system, sans-serif !important;
+}
+h1, h2, h3, h4, .wordmark, .subpage h1, .detail h2, .section-heading h2 {
+  font-family: "Inter Tight", system-ui, sans-serif !important; color: var(--jz-ink) !important;
+}
+.subpage h1 { font-weight: 600 !important; letter-spacing: -0.045em !important; }
+h2, .detail h2 { font-weight: 600 !important; letter-spacing: -0.03em !important; }
+h1 em, h2 em, h3 em, .soft, .subpage h1 em {
+  font-family: "Instrument Serif", Georgia, serif !important; font-style: italic !important; font-weight: 400 !important;
+  color: var(--jz-ink-2) !important; letter-spacing: -0.01em !important;
+}
+p, li, .page-intro, .detail p, .detail li { color: var(--jz-ink-2); }
+strong, b { color: var(--jz-ink); }
+
+/* nav: floating glass pill, like the homepage */
+.site-header {
+  position: sticky !important; top: 14px !important; width: calc(100% - 32px); max-width: 1180px; margin: 14px auto 0;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.62) !important; border: 1px solid var(--jz-line) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 12px 30px -20px rgba(20, 50, 120, 0.45);
+}
+.nav-shell { height: 60px !important; }
+.wordmark { font-weight: 700 !important; letter-spacing: -0.03em !important; }
+.wordmark-dot { color: var(--jz-accent) !important; }
+.site-nav a { color: var(--jz-ink-2) !important; font-weight: 500 !important; padding: 7px 12px; border-radius: 999px; }
+.site-nav a:hover { color: var(--jz-ink) !important; background: rgba(13, 26, 58, 0.06); }
+.site-nav a[aria-current="page"] { background: var(--jz-ink); color: #fff !important; }
+.nav-cta { background: var(--jz-ink) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; padding: 10px 16px !important; }
+.menu-toggle span { background: var(--jz-ink) !important; }
+@media (max-width: 760px) {
+  .site-nav { top: 70px !important; border-radius: 20px; background: rgba(255, 255, 255, 0.95) !important; }
+}
+
+/* labels and links */
+.detail-num, .section-index, .eyebrow, .project-meta, [class*="kicker"], [class*="eyebrow"], .case-label, .figure-number {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important; color: var(--jz-accent) !important; letter-spacing: 0.12em !important;
+}
+.back-link, .text-link, .v10-explore, .v8-project-link, .resource-link, .v10-related-link, .v10-related-all, .detail a, .case-section a {
+  color: var(--jz-accent) !important; border-color: rgba(31, 79, 196, 0.3) !important;
+}
+.detail { border-top-color: rgba(13, 26, 58, 0.1) !important; }
+.float-year { color: var(--muted) !important; }
+
+/* cards → glass */
+[class*="-card"], .project-highlight, .case-stat, .case-method, .research-visual, .v3-method-diagram, .two-strategies > *, .v10-related-link {
+  background: var(--jz-glass) !important; border: 1px solid var(--jz-line) !important; border-radius: 20px !important;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--jz-shadow) !important;
+}
+.tag-row span, .pill {
+  border: 1px solid rgba(31, 79, 196, 0.2) !important; background: rgba(255, 255, 255, 0.7) !important; color: var(--jz-ink) !important;
+  border-radius: 999px !important; padding: 5px 11px !important;
+}
+.button.primary { background: var(--jz-ink) !important; color: #fff !important; border-radius: 999px !important; }
+.button.secondary { border-radius: 999px !important; border-color: rgba(13, 26, 58, 0.2) !important; background: rgba(255, 255, 255, 0.6); }
+
+/* footer / dark blocks */
+footer { background: transparent !important; color: var(--muted) !important; border-top: 1px solid rgba(13, 26, 58, 0.08); }
+footer a { color: var(--jz-ink-2) !important; }
+.contact-section { background: var(--jz-ink) !important; }
+
+/* filled elements keep a dark fill with light text */
+.resource-link.resource-code { background: var(--jz-ink) !important; color: #fff !important; border-color: var(--jz-ink) !important; border-radius: 999px !important; }
+.resource-link.resource-report { border-radius: 999px !important; background: rgba(255, 255, 255, 0.6) !important; }
+.case-stat:first-child { background: var(--jz-ink) !important; border-color: var(--jz-ink) !important; }
+.case-stat:first-child strong, .case-stat:first-child small { color: #fff !important; }
+.case-stat strong { font-family: "Inter Tight", sans-serif !important; font-weight: 600 !important; letter-spacing: -0.03em !important; }
+.case-bar-fill { background: var(--jz-accent) !important; }
+.case-bar-fill.alt { background: #9fb4dd !important; }
+.case-bar-track { background: rgba(13, 26, 58, 0.08) !important; }
+.case-results th { color: var(--jz-accent) !important; }
+.case-results th, .case-results td, .case-section { border-color: rgba(13, 26, 58, 0.1) !important; }
+.case-note { border-left-color: var(--jz-accent) !important; background: rgba(255, 255, 255, 0.6) !important; color: var(--jz-ink-2) !important; }
+.case-related a { color: var(--jz-accent) !important; border-color: rgba(31, 79, 196, 0.35) !important; }
+.case-photo { border-radius: 20px !important; box-shadow: var(--jz-shadow); }
+.research-notice { background: rgba(255, 255, 255, 0.66) !important; border-color: var(--jz-accent) !important; border-radius: 16px !important; }
+.research-facts > *, .v3-page-steps > * { background: var(--jz-glass) !important; border: 1px solid var(--jz-line) !important; border-radius: 18px !important; }
+.v10-research-banner, .forest-wrap, .bayes-plot, .pca-viz, .pca-results > div, .cvv-stats > div, .cvv-skills > div {
+  background: var(--jz-glass) !important; border: 1px solid var(--jz-line) !important; border-radius: 20px !important; box-shadow: var(--jz-shadow) !important;
+}
+.v10-research-title, .v10-related-link strong, .v10-archive-card h3, .v10-archive-card h3 a, .cv .cvv-projects h3 a { color: var(--jz-ink) !important; font-family: "Inter Tight", sans-serif !important; }
+.v10-archive-card li::before, .cv .v9-project-bullets li::before { background: var(--jz-accent) !important; }
+.pca-dots, .pca-eigen, .pca-contours, .bayes-bar { background: rgba(31, 79, 196, 0.08) !important; }
+.pca-dots i { background: var(--jz-accent) !important; }
+.pca-eigen b, .bayes-bar i { background: linear-gradient(#1f4fc4, #9fb4dd) !important; }
+.cvv-stats strong, .pca-results strong, .research-facts strong, .v9-skill-index { color: var(--jz-accent) !important; font-family: "Inter Tight", sans-serif !important; }
+.cvv-concept span { background: rgba(31, 79, 196, 0.1) !important; color: var(--jz-ink) !important; }
