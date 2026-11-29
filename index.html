@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"/>
-<link rel="stylesheet" href="assets/css/site.css?v=10"/>
+<link rel="stylesheet" href="assets/css/site.css?v=11"/>
 <script>document.documentElement.classList.add('js');</script>
-<script defer src="assets/js/network.js?v=10"></script>
-<script defer src="assets/js/main.js?v=10"></script>
+<script defer src="assets/js/network.js?v=11"></script>
+<script defer src="assets/js/main.js?v=11"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -76,25 +76,28 @@
   <div class="research-group">
   <section class="screen research r1" id="research" data-nav="research"
     data-shape="timeline" data-x="0.5" data-y="0.53" data-scale="0.31" data-yaw="-0.16" data-pitch="0.16" data-sway="0.06" data-link="0.12"
-    data-mx="0.5" data-my="0.34" data-mscale="0.205">
+    data-mx="0.5" data-my="0.34" data-mscale="0.205" data-fw="4.35" data-fh="1.62" data-fcy="-0.17">
     <div class="wrap r-layout">
-      <header class="r-head">
-        <p class="eyebrow">01 — Featured research · UCSF Lupo Lab</p>
-        <h2>Following a tumor <em>across four timepoints.</em></h2>
-        <p class="r-sub">Longitudinal radiopathomic analysis in glioblastoma — first-author manuscript in preparation.</p>
-      </header>
-      <aside class="r-card" id="tpCard" aria-live="polite">
-        <span class="r-step"></span>
-        <strong></strong>
-        <p></p>
-      </aside>
+      <div class="r-top">
+        <header class="r-head">
+          <p class="eyebrow">01 — Featured research · UCSF Lupo Lab</p>
+          <h2>Following a tumor <em>across four timepoints.</em></h2>
+          <p class="r-sub">Longitudinal radiopathomic analysis in glioblastoma — first-author manuscript in preparation.</p>
+        </header>
+        <aside class="r-card" id="tpCard" aria-live="polite">
+          <span class="r-step"></span>
+          <strong></strong>
+          <p></p>
+        </aside>
+      </div>
+      <div class="r-fig" aria-hidden="true"></div>
       <div class="tp-inline" id="tpInline" role="group" aria-label="Timepoints"></div>
     </div>
   </section>
 
   <section class="screen research r2" id="research-2" data-nav="research"
     data-shape="slices" data-x="0.73" data-y="0.47" data-scale="0.34" data-yaw="0.35" data-pitch="0.3" data-sway="0.3" data-link="0.1"
-    data-mx="0.5" data-my="0.27" data-mscale="0.36">
+    data-mx="0.5" data-my="0.27" data-mscale="0.36" data-fw="1.55" data-fh="2.1" data-fcy="-0.02">
     <div class="wrap r-layout">
       <div class="r-col">
         <header class="r-head">
@@ -122,13 +125,15 @@
           </div>
         </div>
       </div>
+      <div class="r-fig" aria-hidden="true"></div>
     </div>
   </section>
 
   <section class="screen research r3" id="research-3" data-nav="research"
     data-shape="cox" data-x="0.27" data-y="0.47" data-scale="0.36" data-yaw="0.28" data-pitch="0.12" data-sway="0.22" data-link="0.1"
-    data-mx="0.5" data-my="0.28" data-mscale="0.36">
+    data-mx="0.5" data-my="0.28" data-mscale="0.36" data-fw="2.4" data-fh="1.6" data-fcx="-0.02">
     <div class="wrap r-layout">
+      <div class="r-fig" aria-hidden="true"></div>
       <div class="r-col r-col-right">
         <header class="r-head">
           <p class="eyebrow">01 — Featured research · Outcome modeling</p>
@@ -204,19 +209,22 @@
   <!-- 09 · EXPERIENCE -->
   <section class="screen experience" id="experience"
     data-shape="pathway" data-x="0.5" data-y="0.6" data-scale="0.27" data-yaw="-0.08" data-pitch="0.08" data-sway="0.12" data-link="0.12"
-    data-mx="0.5" data-my="0.3" data-mscale="0.2">
+    data-mx="0.5" data-my="0.3" data-mscale="0.2" data-fw="4.6" data-fh="2.3" data-fcy="-0.02">
     <div class="wrap">
-      <header class="r-head sec-head">
-        <p class="eyebrow">03 — Experience &amp; education</p>
-        <h2>One pathway, <em>four milestones.</em></h2>
-      </header>
+      <div class="sec-top">
+        <header class="r-head">
+          <p class="eyebrow">03 — Experience &amp; education</p>
+          <h2>One pathway, <em>four milestones.</em></h2>
+        </header>
+        <a class="btn btn-glass" href="cv.html">Full background &amp; experience <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="r-fig" aria-hidden="true"></div>
       <ol class="ms-list" id="msList">
         <li data-ms="0"><span>2019 – 2022</span><strong>B.S. Statistics</strong><em>San Francisco State University</em></li>
         <li data-ms="1"><span>2024 – 2026</span><strong>M.S. Health Data Science</strong><em>University of California, San Francisco</em></li>
         <li data-ms="2"><span>Jun 2025 – present</span><strong>Graduate Student Researcher · Lupo Lab</strong><em>UCSF Radiology &amp; Biomedical Imaging — longitudinal MRI, radiopathomic maps and outcomes in glioblastoma</em></li>
         <li data-ms="3"><span>Fall 2025</span><strong>Teaching Assistant</strong><em>Programming for Health Data Science in R II · UCSF</em></li>
       </ol>
-      <p class="sec-cta"><a class="btn btn-glass" href="cv.html">Full background &amp; experience <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 

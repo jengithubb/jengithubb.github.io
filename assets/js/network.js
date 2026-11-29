@@ -345,7 +345,8 @@
       this.cfg = this.sectionEls.map((el) => {
         const d = el.dataset, n = (k, v) => (d[k] !== undefined ? parseFloat(d[k]) : v);
         return { shape: d.shape || 'field', x: n('x', 0.5), y: n('y', 0.5), scale: n('scale', 0.33), yaw: n('yaw', 0), pitch: n('pitch', 0), link: n('link', 0.2),
-          mx: n('mx', n('x', 0.5)), my: n('my', n('y', 0.5)), mscale: n('mscale', n('scale', 0.33)), sway: n('sway', 0.36), orbits: d.orbits === '1', hubs: d.hubs === '1' };
+          mx: n('mx', n('x', 0.5)), my: n('my', n('y', 0.5)), mscale: n('mscale', n('scale', 0.33)), sway: n('sway', 0.36), orbits: d.orbits === '1', hubs: d.hubs === '1',
+          fig: el.querySelector('.r-fig'), fw: n('fw', 2), fh: n('fh', 2), fcx: n('fcx', 0), fcy: n('fcy', 0) };
       });
       const kinds = [...new Set(this.cfg.map((c) => c.shape))];
       this.state = { tp: 0, slice: 0, thr: 0.62, cox: 0, term: -1 };
@@ -379,18 +380,26 @@
         document.addEventListener('pointerleave', () => { this.inside = false; this.dirty = true; });
       }
       window.addEventListener('load', () => this.resize());
+      if (window.ResizeObserver) new ResizeObserver(() => { this.resize(); this.dirty = true; }).observe(document.body);
     }
     resize() {
       this.W = innerWidth; this.H = innerHeight; const d = Math.min(2, devicePixelRatio || 1);
       this.cv.width = Math.round(this.W * d); this.cv.height = Math.round(this.H * d); this.dpr = d;
       this.mobile = this.W < 760;
       this.tops = this.sectionEls.map((el) => el.getBoundingClientRect().top + window.scrollY);
+      this.cfg.forEach((c, i) => {
+        c.box = null;
+        if (!c.fig || this.mobile) return;
+        const r = c.fig.getBoundingClientRect(); if (!r.width || !r.height) return;
+        c.box = { x: r.left + r.width / 2, y: r.top + window.scrollY - this.tops[i] + r.height / 2, sc: Math.min(r.width / c.fw, r.height / c.fh) };
+      });
     }
     addAnchor(shape, el, pos) { this.anchors.push({ shape, el, pos }); this.dirty = true; }
     set(k, v) { if (this.state[k] !== v) { this.state[k] = v; this.dirty = true; } }
     setHubElements(els, sats) { this.hubEls = els; this.satEls = sats || []; this.satAmt = 0; this.satFor = -1; }
     place(c) {
       const m = this.mobile;
+      if (!m && c.box) return { cx: c.box.x - c.fcx * c.box.sc, cy: c.box.y + c.fcy * c.box.sc, sc: c.box.sc };
       return { cx: (m ? c.mx : c.x) * this.W, cy: (m ? c.my : c.y) * this.H, sc: (m ? c.mscale : c.scale) * Math.min(this.W * (m ? 1.25 : 0.62), this.H) };
     }
     frame(t) {
@@ -412,7 +421,10 @@
       const ss = (x) => x * x * (3 - 2 * x), stag = (d) => ss(clamp((ff - d * 0.28) / 0.72, 0, 1));
       const A = this.cfg[ia], B = this.cfg[ib], pa = this.place(A), pb = this.place(B);
       const L = (a, b) => a + (b - a) * e;
-      const cx = L(pa.cx, pb.cx), cy = L(pa.cy, pb.cy), sc = L(pa.sc, pb.sc), link = L(A.link, B.link);
+      const PX = this.mobile ? 0.35 : 0.5, cyA = pa.cy - (y - this.tops[ia]) * PX, cyB = ia === ib ? cyA : pb.cy + (this.tops[ib] - y) * PX;
+      const cx = L(pa.cx, pb.cx), cy = L(cyA, cyB), sc = L(pa.sc, pb.sc), link = L(A.link, B.link);
+      const mid = 1 - 0.38 * Math.sin(Math.PI * e);
+      const dom = e < 0.5 ? ia : ib; if (dom !== this.domIdx) { this.domIdx = dom; if (this.onSection) this.onSection(dom); }
       const heroW = (A.hubs ? 1 - e : 0) + (B.hubs ? e : 0), orb = (A.orbits ? 1 - e : 0) + (B.orbits ? e : 0);
       if (e > 0 && e < 1) this.dirty = true;
       const mxn = this.inside ? this.mx / W - 0.5 : 0, myn = this.inside ? this.my / H - 0.5 : 0, hueBase = 205 + mxn * 60;
@@ -441,7 +453,7 @@
       for (let i = 0; i < this.NP; i++) {
         const a = PA[i], b = PB[i], br = this.bP[i], ei = stag(this.dP[i]), burst = Math.sin(Math.PI * ei) * burstK;
         const p = proj(a[0] + (b[0] - a[0]) * ei + br[0] * burst, a[1] + (b[1] - a[1]) * ei + br[1] * burst, a[2] + (b[2] - a[2]) * ei + br[2] * burst);
-        const al = (0.16 + 0.22 * (1 - clamp((p[2] + 0.8) / 1.6, 0, 1))) * bodyA;
+        const al = (0.16 + 0.22 * (1 - clamp((p[2] + 0.8) / 1.6, 0, 1))) * bodyA * mid;
         g.fillStyle = i % 3 ? 'rgba(255,255,255,' + al.toFixed(3) + ')' : 'hsla(' + hueBase + ',80%,62%,' + (al * 0.7).toFixed(3) + ')';
         const s = 1.3 * p[3]; g.fillRect(p[0] - s / 2, p[1] - s / 2, s, s);
       }
@@ -460,7 +472,7 @@
         const ca = (CA && CA[i]) || WHITE, cb = (CB && CB[i]) || WHITE;
         const ei = this.ev[i];
         CR[i] = ca[0] + (cb[0] - ca[0]) * ei; CG[i] = ca[1] + (cb[1] - ca[1]) * ei; CBl[i] = ca[2] + (cb[2] - ca[2]) * ei;
-        AL[i] = (AA ? AA[i] : 1) * (1 - ei) + (AB ? AB[i] : 1) * ei;
+        AL[i] = ((AA ? AA[i] : 1) * (1 - ei) + (AB ? AB[i] : 1) * ei) * mid;
         ZZ[i] = (ZA ? ZA[i] : this.sizeV[i]) * (1 - ei) + (ZB ? ZB[i] : this.sizeV[i]) * ei;
       }
       const tinted = (i) => CR[i] < 250 || CG[i] < 250 || CBl[i] < 250;
@@ -525,7 +537,7 @@
       const wOf = {}; wOf[A.shape] = (wOf[A.shape] || 0) + (1 - e); wOf[B.shape] = (wOf[B.shape] || 0) + e;
       for (const k in wOf) { const S = this.S[k], w = clamp((wOf[k] - 0.35) / 0.65, 0, 1); if (S.decor && w > 0.01) { g.save(); S.decor(g, proj, w, t, st8, this); g.restore(); } }
       for (const an of this.anchors) {
-        const w = this.mobile ? 0 : clamp(((wOf[an.shape] || 0) - 0.5) / 0.5, 0, 1), p = proj(...an.pos());
+        const w = this.mobile ? 0 : clamp(((wOf[an.shape] || 0) - 0.72) / 0.28, 0, 1), p = proj(...an.pos());
         an.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,-50%)';
         an.el.style.opacity = w.toFixed(3); an.el.style.pointerEvents = w > 0.6 ? 'auto' : 'none'; an.el.tabIndex = w > 0.6 ? 0 : -1;
       }

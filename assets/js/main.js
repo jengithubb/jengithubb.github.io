@@ -197,19 +197,22 @@
   const dots = $('#dots');
   const dotEls = sections.map(() => { const s = document.createElement('span'); dots.appendChild(s); return s; });
   const spyLinks = $$('[data-spy]');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      const id = en.target.id, idx = sections.indexOf(en.target), nav = en.target.dataset.nav || id;
-      current = id;
-      dotEls.forEach((d, i) => d.classList.toggle('on', i === idx));
-      spyLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === '#' + nav));
-      wfSteps.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + id));
-      if (wfBar) wfBar.classList.toggle('show', nav === 'research');
-      if (idx !== 0 && active >= 0) release();
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  sections.forEach((s) => io.observe(s));
+  // The active section follows what the figure shows (the morph's dominant shape),
+  // so the workflow bar, nav and auto-cycling never disagree with the picture.
+  const enter = (el) => {
+    const id = el.id, idx = sections.indexOf(el), nav = el.dataset.nav || id;
+    current = id;
+    dotEls.forEach((d, i) => d.classList.toggle('on', i === idx));
+    spyLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === '#' + nav));
+    wfSteps.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + id));
+    if (wfBar) wfBar.classList.toggle('show', nav === 'research');
+    if (idx !== 0 && active >= 0) release();
+  };
+  if (net) { net.onSection = (i) => enter(sections[i]); enter(sections[net.domIdx || 0]); }
+  else {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) enter(en.target); }), { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((s) => io.observe(s));
+  }
 
   /* ---------- copy email ---------- */
   const toast = $('#toast'); let tT;
