@@ -14,10 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"/>
-<link rel="stylesheet" href="assets/css/site.css?v=15"/>
+<link rel="stylesheet" href="assets/css/site.css?v=28"/>
 <script>document.documentElement.classList.add('js');</script>
-<script defer src="assets/js/network.js?v=15"></script>
-<script defer src="assets/js/main.js?v=15"></script>
+<script defer src="assets/js/network.js?v=26"></script>
+<script defer src="assets/js/main.js?v=22"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,11 +32,11 @@
 <header class="nav" id="top">
   <a class="mark" href="#top" aria-label="Jennifer Zhu, back to top">J<i>.</i>Z</a>
   <nav class="nav-links" id="navLinks" aria-label="Main">
-    <a href="#research" data-spy>Research</a>
-    <a href="#projects" data-spy>Projects</a>
-    <a href="#experience" data-spy>Experience</a>
-    <a href="#methods" data-spy>Methods</a>
-    <a href="#contact" data-spy>Contact</a>
+    <a href="#top" class="is-active" aria-current="page">Home</a>
+    <a href="research.html">Research</a>
+    <a href="projects.html">Projects</a>
+    <a href="cv.html">Experience</a>
+    <a href="#contact">Contact</a>
   </nav>
   <div class="nav-end">
     <a class="btn btn-dark btn-sm" href="mailto:jenniferzhu17@gmail.com">Email me <span aria-hidden="true">↗</span></a>
@@ -44,7 +44,7 @@
   </div>
 </header>
 
-<div class="dots" aria-hidden="true" id="dots"></div>
+<nav class="dots" id="dots" aria-label="Sections on this page"></nav>
 
 <main id="main">
 
@@ -63,9 +63,10 @@
         <a class="btn btn-glass" href="cv.html">Background &amp; Experience <span aria-hidden="true">→</span></a>
       </div>
       <div class="meta">
-        <span class="open"><span class="pulse"></span>Open to research opportunities</span>
+        <span class="open"><span class="pulse"></span>Open to roles in biomedical research, biotech &amp; medical imaging</span>
         <span><strong>M.S. Health Data Science · UCSF</strong> · B.S. Statistics · SFSU</span>
       </div>
+      <p class="roles"><span>Roles</span><i>Research associate / scientist</i><i>Data scientist — biotech &amp; pharma</i><i>Biostatistician</i><i>Medical imaging scientist</i><i>Imaging AI / ML engineer</i><i>Clinical data scientist</i><i>Bioinformatics analyst</i><i>Neurotech · BCI research</i></p>
       <ul class="hub-list" id="hubList" aria-label="Research and projects"></ul>
     </div>
     <p class="hint hint-left">Scroll <span aria-hidden="true">↓</span></p>
@@ -80,9 +81,9 @@
     <div class="wrap r-layout">
       <div class="r-top">
         <header class="r-head">
-          <p class="eyebrow">01 — Featured research · UCSF Lupo Lab</p>
+          <p class="eyebrow">01 — Featured research: glioblastoma · <b class="step-of">Step 1 / 3</b></p>
           <h2>Following a tumor <em>across four timepoints.</em></h2>
-          <p class="r-sub">Longitudinal radiopathomic analysis in glioblastoma — first-author manuscript in preparation.</p>
+          <p class="r-sub">Longitudinal radiopathomic analysis in glioblastoma at the UCSF Lupo Lab — first-author manuscript in preparation. Three steps: imaging over time, feature extraction, and survival outcomes.</p>
         </header>
         <aside class="r-card" id="tpCard" aria-live="polite">
           <span class="r-step"></span>
@@ -101,7 +102,7 @@
     <div class="wrap r-layout">
       <div class="r-col">
         <header class="r-head">
-          <p class="eyebrow">01 — Featured research · Feature extraction</p>
+          <p class="eyebrow">01 — Featured research: glioblastoma · <b class="step-of">Step 2 / 3</b></p>
           <h2>From scans <em>to features.</em></h2>
           <p class="r-sub">Two complementary strategies on pathology-informed maps and conventional tumor regions — after preprocessing, alignment, segmentation QC and intensity normalization.</p>
         </header>
@@ -112,16 +113,22 @@
         <div class="r-slice">
           <canvas id="slice2d" width="240" height="260" aria-label="Illustrative middle slice of the map"></canvas>
           <div class="r-slice-side">
-            <span class="r-tag">Middle slice · illustrative map</span>
+            <div class="r-maps" role="group" aria-label="Map">
+              <button type="button" class="r-map is-on" data-map="0" aria-pressed="true">Cellularity</button>
+              <button type="button" class="r-map" data-map="1" aria-pressed="false">Tumor probability</button>
+            </div>
+            <div class="cbar">
+              <span class="cbar-t" id="cbarT">Cell density <small>· cells / mm²</small></span>
+              <div class="cbar-track" id="cbarTrack"><span class="cbar-sel" id="cbarSel" hidden></span></div>
+              <div class="cbar-ax" id="cbarAx"><span>0</span><span>2,000</span><span>4,000</span></div>
+            </div>
             <ul class="legend">
-              <li><i style="background:#19c46b"></i>Normal-appearing tissue</li>
-              <li><i style="background:#ff4d5e"></i><span id="redLabel">Inside the tumor ROI</span></li>
-              <li class="roi-only"><i class="bar" style="background:#e83fd0"></i>ROI contour</li>
+              <li class="roi-only"><i class="bar" style="background:#e83fd0"></i>Tumor ROI — statistics computed inside</li>
             </ul>
-            <label class="thr" hidden>Intensity threshold · <b id="thrVal">0.62</b>
+            <label class="thr" hidden>Selected range · <b id="thrVal">≥ 2,480 cells / mm²</b>
               <input type="range" id="thr" min="40" max="95" value="62"/>
             </label>
-            <div class="r-stat"><span>Abnormal voxels · all slices</span><strong id="voxStat">—</strong></div>
+            <p class="r-tag muted">Illustrative map, not study data.</p>
           </div>
         </div>
       </div>
@@ -136,11 +143,15 @@
       <div class="r-fig" aria-hidden="true"></div>
       <div class="r-col r-col-right">
         <header class="r-head">
-          <p class="eyebrow">01 — Featured research · Outcome modeling</p>
+          <p class="eyebrow">01 — Featured research: glioblastoma · <b class="step-of">Step 3 / 3</b></p>
           <h2>From features <em>to outcomes.</em></h2>
         </header>
+        <div class="endpoints" role="group" aria-label="Survival endpoint">
+          <button type="button" class="ep is-on" data-ep="0" aria-pressed="true"><strong>PFS</strong><span>Progression-free survival</span><em>Time from baseline to progression or death</em></button>
+          <button type="button" class="ep" data-ep="1" aria-pressed="false"><strong>OS</strong><span>Overall survival</span><em>Time from baseline to death from any cause</em></button>
+        </div>
         <div class="formula">
-          <span class="r-tag">Cox proportional hazards · hover a term</span>
+          <span class="r-tag">Cox proportional hazards · <span id="epTag">PFS</span> · hover a term</span>
           <p class="eq"><span><i>h</i>(<i>t</i> | <b>x</b>) = <i>h</i><sub>0</sub>(<i>t</i>) · exp(</span><button type="button" class="term" data-term="0" style="--c:#2f6bff">β<sub>1</sub>x<sub>1</sub></button><span>+</span><button type="button" class="term" data-term="1" style="--c:#8b5cff">β<sub>2</sub>x<sub>2</sub></button><span>+</span><button type="button" class="term" data-term="2" style="--c:#13a596">β<sub>3</sub>x<sub>3</sub></button><span>)</span></p>
           <p class="term-desc" id="termDesc">Each covariate x<sub>j</sub> shifts the log-hazard by β<sub>j</sub>.</p>
           <p class="hr">Hazard ratio per unit of x<sub>j</sub>: <b>HR = e<sup>β<sub>j</sub></sup></b> — the baseline hazard h<sub>0</sub>(t) cancels, so the ratio is constant over time.</p>
@@ -148,7 +159,7 @@
         <div class="r-steps" role="group" aria-label="Modeling steps">
           <button type="button" class="r-stepbtn is-on" data-cox="0" aria-pressed="true"><span>Step 1</span><strong>Model</strong><em>Covariates → linear predictor</em></button>
           <button type="button" class="r-stepbtn" data-cox="1" aria-pressed="false"><span>Step 2</span><strong>Risk score</strong><em>Rank patients by β·x</em></button>
-          <button type="button" class="r-stepbtn" data-cox="2" aria-pressed="false"><span>Step 3</span><strong>Risk groups</strong><em>Survival by group</em></button>
+          <button type="button" class="r-stepbtn" data-cox="2" aria-pressed="false"><span>Step 3</span><strong>Risk groups</strong><em>PFS / OS by group</em></button>
         </div>
         <p class="r-tag muted">Illustrative — variables and curves are not study results.</p>
       </div>
@@ -156,6 +167,7 @@
   </section>
 
   <nav class="wf" aria-label="Research workflow">
+    <div class="wf-tag">Featured research<b>Glioblastoma · UCSF</b></div>
     <a href="#research" class="wf-step is-on"><span>01</span><div><strong>Longitudinal MRI</strong><em>Four clinically defined timepoints</em></div></a>
     <a href="#research-2" class="wf-step"><span>02</span><div><strong>Feature extraction</strong><em>Region-based ROI · threshold-based</em></div></a>
     <a href="#research-3" class="wf-step"><span>03</span><div><strong>Outcome modeling</strong><em>Survival · Cox regression</em></div></a>
@@ -209,7 +221,7 @@
   <!-- 09 · EXPERIENCE -->
   <section class="screen experience" id="experience"
     data-shape="pathway" data-x="0.5" data-y="0.6" data-scale="0.27" data-yaw="-0.08" data-pitch="0.08" data-sway="0.12" data-link="0.12"
-    data-mx="0.5" data-my="0.3" data-mscale="0.2" data-fw="4.6" data-fh="2.3" data-fcy="-0.02">
+    data-mx="0.5" data-my="0.3" data-mscale="0.2" data-fw="4.25" data-fh="2.45" data-fcy="-0.1">
     <div class="wrap">
       <div class="sec-top">
         <header class="r-head">
@@ -234,16 +246,17 @@
     data-mx="0.5" data-my="0.6" data-mscale="0.24">
     <div class="wrap">
       <header class="r-head sec-head">
-        <p class="eyebrow">04 — Methods &amp; tools</p>
-        <h2>Where methods <em>meet curiosity.</em></h2>
+        <p class="eyebrow">04 — Toolkit</p>
+        <h2>The toolkit <em>behind the questions.</em></h2>
       </header>
       <div class="m-grid">
-        <div class="m-card" style="--c:#1f4fc4"><span>01</span><strong>Programming &amp; research computing</strong><p><i>Python</i><i>R</i><i>SQL</i><i>Git</i><i>Linux</i><i>Jupyter</i><i>R Markdown</i><i>pandas · NumPy · SciPy</i><i>tidyverse</i><i>scikit-learn</i></p></div>
-        <div class="m-card" style="--c:#8b5cff"><span>02</span><strong>Statistical modeling &amp; inference</strong><p><i>Regression</i><i>Kaplan–Meier</i><i>Cox PH</i><i>Schoenfeld residuals</i><i>MICE</i><i>FDR correction</i><i>Bayesian GLMs</i><i>MCMC</i><i>Posterior checks</i><i>LOO</i></p></div>
-        <div class="m-card" style="--c:#20b26b"><span>03</span><strong>Machine learning &amp; deep learning</strong><p><i>PyTorch</i><i>TensorFlow / Keras</i><i>CNNs</i><i>Residual networks</i><i>Random Forest</i><i>XGBoost</i><i>PCA · QDA</i><i>Cross-validation</i><i>ROC–AUC · F1</i></p></div>
-        <div class="m-card" style="--c:#0fb3d8"><span>04</span><strong>Biomedical imaging &amp; visualization</strong><p><i>Longitudinal MRI</i><i>NIfTI</i><i>ROI measurement</i><i>Segmentation QC</i><i>Radiopathomic maps</i><i>matplotlib · seaborn</i><i>ggplot2</i><i>Manuscript figures</i></p></div>
-        <div class="m-card" style="--c:#13a596"><span>05</span><strong>LLM &amp; Transformer foundations</strong><p><i>LLM APIs</i><i>Zero/few-shot prompting</i><i>Multi-head attention</i><i>GPT-style blocks</i></p></div>
-        <div class="m-card" style="--c:#ff6b7a"><span>06</span><strong>Research interests</strong><p><i>Computational bioengineering</i><i>Biomedical AI</i><i>Computational neuroscience</i><i>Neural decoding</i><i>Brain–computer interfaces</i></p></div>
+        <div class="m-card m-wide" style="--c:#8b5cff"><span>01</span><strong>Statistical modeling &amp; inference</strong><p><b>Foundations</b><i>Probability theory</i><i>Mathematical statistics</i><i>Maximum likelihood</i><i>Hypothesis testing</i><i>Confidence intervals</i><i>Bootstrap · permutation tests</i><i>Nonparametric tests</i><i>Power &amp; sample size</i><i>Experimental design · ANOVA</i></p><p><b>Regression</b><i>Linear regression</i><i>GLMs — logistic · Poisson</i><i>Mixed-effects models</i><i>GEE</i><i>Longitudinal data analysis</i><i>Ridge · lasso</i><i>Model selection — AIC · BIC</i><i>Model diagnostics</i></p><p><b>Survival &amp; clinical</b><i>Kaplan–Meier</i><i>Log-rank test</i><i>Cox PH</i><i>Schoenfeld residuals</i><i>Missing data · MICE</i><i>Multiple testing · FDR</i><i>Confounding · causal inference basics</i></p><p><b>Bayesian</b><i>Bayesian GLMs</i><i>Priors &amp; posteriors</i><i>MCMC</i><i>Posterior predictive checks</i><i>LOO-CV</i></p></div>
+        <div class="m-card" style="--c:#1f4fc4"><span>02</span><strong>Programming &amp; research computing</strong><p><i>Python</i><i>R</i><i>SQL</i><i>Git · GitHub</i><i>Linux · shell</i><i>Jupyter</i><i>R Markdown · Quarto</i><i>pandas · NumPy · SciPy</i><i>statsmodels</i><i>tidyverse</i><i>scikit-learn</i><i>Reproducible workflows</i></p></div>
+        <div class="m-card" style="--c:#20b26b"><span>03</span><strong>Machine learning &amp; deep learning</strong><p><i>Supervised · unsupervised learning</i><i>Bias–variance trade-off</i><i>Cross-validation</i><i>Regularization · dropout</i><i>Gradient descent · backprop</i><i>Hyperparameter tuning</i><i>Class imbalance</i><i>k-means · clustering</i><i>SVM</i><i>Random Forest</i><i>XGBoost</i><i>PCA · LDA · QDA</i><i>CNNs</i><i>Residual networks</i><i>Transfer learning</i><i>Data augmentation</i><i>PyTorch</i><i>TensorFlow / Keras</i><i>ROC–AUC · F1 · calibration</i></p></div>
+        <div class="m-card" style="--c:#0fb3d8"><span>04</span><strong>Biomedical imaging &amp; visualization</strong><p><i>MRI basics — T1 · T2 · FLAIR · T1-post</i><i>DICOM · NIfTI</i><i>Longitudinal MRI</i><i>Image registration</i><i>Skull stripping</i><i>Bias-field correction</i><i>Intensity normalization</i><i>Segmentation · Dice</i><i>ROI measurement</i><i>Segmentation QC</i><i>Radiomic features</i><i>Radiopathomic maps</i><i>matplotlib · seaborn</i><i>ggplot2</i><i>Manuscript figures</i></p></div>
+        <div class="m-card" style="--c:#13a596"><span>05</span><strong>LLM &amp; Transformer foundations</strong><p><i>Tokenization</i><i>Embeddings</i><i>Self-attention</i><i>Multi-head attention</i><i>Positional encoding</i><i>Encoder vs decoder — BERT · GPT</i><i>GPT-style blocks</i><i>Pretraining · fine-tuning</i><i>Zero/few-shot prompting</i><i>Retrieval-augmented generation</i><i>LLM APIs</i><i>Evaluation · hallucination</i></p></div>
+        <div class="m-card m-wide" style="--c:#f08a24"><span>06</span><strong>Biomedical &amp; health data science</strong><p><i>Biostatistics</i><i>Epidemiology — study design · bias</i><i>Observational studies</i><i>Clinical trials basics</i><i>EHR · clinical data</i><i>Data cleaning &amp; QC</i><i>Cancer &amp; tumor biology basics</i><i>Omics data basics</i><i>Research ethics · IRB · HIPAA</i><i>Scientific writing</i></p></div>
+        <div class="m-card" style="--c:#ff6b7a"><span>07</span><strong>Research interests</strong><p><i>Medical image analysis</i><i>Quantitative imaging biomarkers</i><i>Radiomics · radiopathomics</i><i>Neuroimaging</i><i>Imaging-based outcome prediction</i><i>Multimodal learning — imaging + clinical</i><i>Computational bioengineering</i><i>Biomedical AI</i><i>Computational neuroscience</i><i>Neural decoding</i><i>Brain–computer interfaces</i></p></div>
       </div>
     </div>
   </section>

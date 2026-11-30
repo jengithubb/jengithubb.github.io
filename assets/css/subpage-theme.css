@@ -32,22 +32,36 @@ h1 em, h2 em, h3 em, .soft, .subpage h1 em {
 p, li, .page-intro, .detail p, .detail li { color: var(--jz-ink-2); }
 strong, b { color: var(--jz-ink); }
 
-/* nav: floating glass pill, like the homepage */
+/* nav: the exact same floating pill as the homepage (same gutter, height, link set and styles) */
+:root { --gutter: clamp(16px, 5vw, 72px); }
 .site-header {
-  position: sticky !important; top: 14px !important; width: calc(100% - 32px); max-width: 1180px; margin: 14px auto 0;
-  border-radius: 999px; background: rgba(255, 255, 255, 0.62) !important; border: 1px solid var(--jz-line) !important;
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 12px 30px -20px rgba(20, 50, 120, 0.45);
+  position: sticky !important; top: 16px !important; z-index: 20; width: auto !important; max-width: none !important;
+  margin: 16px var(--gutter) 0 !important; border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.55) !important; border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: none !important;
 }
-.nav-shell { height: 60px !important; }
-.wordmark { font-weight: 700 !important; letter-spacing: -0.03em !important; }
+.site-header .nav-shell {
+  max-width: none !important; width: 100% !important; height: auto !important; margin: 0 !important;
+  padding: 8px 10px 8px 22px !important; display: flex !important; align-items: center; justify-content: space-between; gap: 16px;
+}
+.wordmark { font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.03em !important; color: var(--jz-ink) !important; }
 .wordmark-dot { color: var(--jz-accent) !important; }
-.site-nav a { color: var(--jz-ink-2) !important; font-weight: 500 !important; padding: 7px 12px; border-radius: 999px; }
-.site-nav a:hover { color: var(--jz-ink) !important; background: rgba(13, 26, 58, 0.06); }
-.site-nav a[aria-current="page"] { background: var(--jz-ink); color: #fff !important; }
-.nav-cta { background: var(--jz-ink) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; padding: 10px 16px !important; }
+.site-nav { display: flex; gap: 2px !important; margin: 0 !important; }
+.site-nav a {
+  color: var(--jz-ink-2) !important; font: 500 14px/1.2 "Inter Tight", system-ui, sans-serif !important; padding: 9px 14px !important;
+  border-radius: 999px; border: 0 !important; transition: background-color .2s, color .2s;
+}
+.site-nav a::after, .site-nav a::before { display: none !important; }
+.site-nav a:hover { color: var(--jz-ink) !important; background: rgba(255, 255, 255, 0.6) !important; }
+.site-nav a[aria-current] { background: var(--jz-ink) !important; color: #fff !important; }
+.nav-cta {
+  background: var(--jz-ink) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important;
+  padding: 11px 18px !important; font: 500 14px/1 "Inter Tight", system-ui, sans-serif !important; display: inline-flex; gap: 10px;
+}
 .menu-toggle span { background: var(--jz-ink) !important; }
 @media (max-width: 760px) {
-  .site-nav { top: 70px !important; border-radius: 20px; background: rgba(255, 255, 255, 0.95) !important; }
+  .site-header .nav-shell { padding: 6px 6px 6px 18px !important; }
+  .site-nav { top: 74px !important; border-radius: 20px; background: rgba(255, 255, 255, 0.95) !important; flex-direction: column; }
 }
 
 /* labels and links */

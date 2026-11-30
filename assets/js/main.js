@@ -130,29 +130,53 @@
 
   // Research 2 · two feature-extraction strategies
   const SL = net && net.S.slices, slc = $('#slice2d'), thr = $('#thr'), thrBox = $('.thr'), roiLi = $('.roi-only');
-  const heat = (v) => { const t = Math.min(1, Math.max(0, (v - 0.25) / 0.9)); return 'hsl(' + (230 - t * 230).toFixed(0) + ',85%,' + (45 + t * 10).toFixed(0) + '%)'; };
+  // two illustrative maps, each with its own colour scale and units
+  const MAPS = [
+    { title: 'Cell density <small>· cells / mm²</small>', ax: ['0', '2,000', '4,000'], fmt: (v) => '≥ ' + Math.round(v * 4000).toLocaleString('en-US') + ' cells / mm²' },
+    { title: 'Tumor probability <small>· 0 – 1</small>', ax: ['0', '0.5', '1'], fmt: (v) => '≥ ' + v.toFixed(2) },
+  ];
+  const rgb = (c) => 'rgb(' + c.map((x) => Math.round(x)).join(',') + ')';
+  const drawLegend = () => {
+    if (!SL) return;
+    const st = net.state, m = MAPS[st.map], cm = SL.cmap[st.map];
+    $('#cbarT').innerHTML = m.title;
+    $('#cbarAx').innerHTML = m.ax.map((x) => '<span>' + x + '</span>').join('');
+    $('#cbarTrack').style.background = 'linear-gradient(90deg,' + [0, 0.25, 0.5, 0.75, 1].map((t) => rgb(cm(t)) + ' ' + t * 100 + '%').join(',') + ')';
+    const sel = $('#cbarSel'); sel.hidden = st.slice !== 1; sel.style.left = st.thr * 100 + '%';
+    $('#thrVal').textContent = m.fmt(st.thr);
+  };
   const drawSlice = () => {
     if (!SL || !slc) return;
-    const st = net.state, d = Math.min(2, devicePixelRatio || 1), W = 240, H = 260, g = slc.getContext('2d');
+    const st = net.state, d = Math.min(2, devicePixelRatio || 1), W = 240, H = 260, g = slc.getContext('2d'), cm = SL.cmap[st.map];
     slc.width = W * d; slc.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
     const S2 = 158, x0 = W / 2, y0 = H / 2, half = SL.fine[0].step * S2 / 2 + 0.35;
-    SL.fine.forEach((v) => { g.fillStyle = st.slice === 1 && v.I > st.thr ? '#ff4d5e' : heat(v.I); g.fillRect(x0 + v.x * S2 - half, y0 - v.z * S2 - half, half * 2, half * 2); });
+    SL.fine.forEach((v) => { const val = v.m[st.map]; g.globalAlpha = st.slice === 1 && val < st.thr ? 0.28 : 1; g.fillStyle = rgb(cm(val)); g.fillRect(x0 + v.x * S2 - half, y0 - v.z * S2 - half, half * 2, half * 2); });
+    g.globalAlpha = 1;
     const line = (pts, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(x0 + p[0] * S2, y0 - p[2] * S2) : g.moveTo(x0 + p[0] * S2, y0 - p[2] * S2))); g.closePath(); g.stroke(); };
     line(SL.O[3], '#ffffff', 2);
     if (st.slice === 0) line(SL.ROI[2], '#e83fd0', 2.5);
-    const n = SL.vox.filter((v) => SL.red(v, st)).length;
-    $('#voxStat').textContent = n + ' / ' + SL.vox.length + '  (' + Math.round(n / SL.vox.length * 100) + '%)';
+    drawLegend();
   };
   $$('.r-mode').forEach((b) => b.addEventListener('click', () => {
     const k = +b.dataset.slice; setS('slice', k);
     $$('.r-mode').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
-    thrBox.hidden = k !== 1; roiLi.hidden = k !== 0; $('#redLabel').textContent = k === 0 ? 'Inside the tumor ROI' : 'Above intensity threshold';
+    thrBox.hidden = k !== 1; roiLi.hidden = k !== 0;
     drawSlice();
   }));
-  if (thr) thr.addEventListener('input', () => { const v = thr.value / 100; setS('thr', v); $('#thrVal').textContent = v.toFixed(2); drawSlice(); });
+  $$('.r-map').forEach((b) => b.addEventListener('click', () => {
+    setS('map', +b.dataset.map);
+    $$('.r-map').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+    drawSlice();
+  }));
+  if (thr) thr.addEventListener('input', () => { setS('thr', thr.value / 100); drawSlice(); });
   drawSlice();
 
   // Research 3 · Cox model → risk score → risk groups
+  $$('.ep').forEach((b) => b.addEventListener('click', () => {
+    const k = +b.dataset.ep; setS('ep', k); $('#epTag').textContent = k ? 'OS' : 'PFS';
+    $$('.ep').forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+    if (typeof showCox === 'function') { coxHold = true; showCox(2); setTimeout(() => { coxHold = false; }, 4000); }
+  }));
   const TERMS = ['x₁ — an imaging feature (e.g. an ROI intensity profile).', 'x₂ — change in abnormal-region volume between timepoints.', 'x₃ — a clinical covariate used for adjustment.'];
   const termDesc = $('#termDesc'), termDefault = termDesc ? termDesc.innerHTML : '';
   let cox = 0, coxHold = false;
@@ -177,15 +201,22 @@
   // Experience · milestone cards pinned to the neurons of the pathway
   if (net && net.S.pathway) {
     document.documentElement.classList.add('has-net');
-    const axon = (s) => [s, -0.42 + (s + 1.9) * 0.2 + 0.13 * Math.sin(s * 1.7), 0.08 * Math.sin(s * 2.3)];
-    const M = [-1.45, -0.48, 0.48, 1.45];
     $$('#msList li').forEach((li, k) => {
       const card = document.createElement('div'); card.className = 'ms-node'; card.innerHTML = li.innerHTML; layer.appendChild(card);
-      net.addAnchor('pathway', card, () => { const p = axon(M[k]); return [p[0], p[1] + (k % 2 ? -0.42 : 0.42), p[2]]; });
+      card.style.setProperty('--c', ['#1f4fc4', '#1f4fc4', '#7b4de0', '#13a596'][k]);
+      net.addAnchor('pathway', card, () => net.S.pathway.slot(k));
     });
   }
 
-  const wfSteps = $$('.wf-step'), wfBar = $('.wf');
+  // a copy of the workflow bar sits at the top of each research screen and scrolls with it
+  const wfTpl = $('.wf');
+  if (wfTpl) sections.filter((s) => s.dataset.nav === 'research').forEach((sec) => {
+    const w = document.createElement('div'); w.className = 'wrap wf-wrap';
+    const bar = wfTpl.cloneNode(true); bar.classList.add('wf-inline'); bar.removeAttribute('aria-hidden');
+    $$('.wf-step', bar).forEach((a) => { const on = a.getAttribute('href') === '#' + sec.id; a.classList.toggle('is-on', on); if (on) a.setAttribute('aria-current', 'step'); });
+    w.appendChild(bar); sec.insertBefore(w, sec.firstElementChild);
+  });
+  const wfSteps = [], wfBar = null;
 
   /* ---------- nav: menu, spy, dots ---------- */
   const menu = $('.menu-btn'), links = $('#navLinks');
@@ -195,14 +226,22 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
   const dots = $('#dots');
-  const dotEls = sections.map(() => { const s = document.createElement('span'); dots.appendChild(s); return s; });
+  const DOT_LABEL = { home: 'Intro', research: '1 · Longitudinal MRI', 'research-2': '2 · Feature extraction', 'research-3': '3 · PFS & OS outcomes', projects: 'Projects', experience: 'Experience', methods: 'Toolkit', contact: 'Contact' };
+  const dotEls = sections.map((sec) => {
+    const a = document.createElement('a'); a.href = '#' + sec.id; a.className = 'sdot';
+    a.innerHTML = '<em>' + (DOT_LABEL[sec.id] || sec.id) + '</em><span></span>';
+    a.addEventListener('click', (e) => { e.preventDefault(); sec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); history.replaceState(null, '', '#' + sec.id); });
+    if (sec.id === 'research') { const h = document.createElement('div'); h.className = 'sdot-group'; h.textContent = 'Glioblastoma study'; dots.appendChild(h); }
+    if (sec.dataset.nav === 'research') a.classList.add('sub');
+    dots.appendChild(a); return a;
+  });
   const spyLinks = $$('[data-spy]');
   // The active section follows what the figure shows (the morph's dominant shape),
   // so the workflow bar, nav and auto-cycling never disagree with the picture.
   const enter = (el) => {
     const id = el.id, idx = sections.indexOf(el), nav = el.dataset.nav || id;
     current = id;
-    dotEls.forEach((d, i) => d.classList.toggle('on', i === idx));
+    dotEls.forEach((d, i) => { d.classList.toggle('on', i === idx); if (i === idx) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
     spyLinks.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === '#' + nav));
     wfSteps.forEach((a) => a.classList.toggle('is-on', a.getAttribute('href') === '#' + id));
     if (wfBar) wfBar.classList.toggle('show', nav === 'research');

@@ -11,8 +11,13 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   /* ---------- shapes (object units, roughly −1…1) ---------- */
+  // Experience pathway: the axon is a time axis. Years map piecewise (B.S. compressed, gap, then M.S. years wide).
+  const PATH_AXON = (s) => [s, -0.42 + (s + 1.9) * 0.2 + 0.13 * Math.sin(s * 1.7), 0.08 * Math.sin(s * 2.3)];
+  const PATH_T = (yr) => (yr <= 2022.6 ? -1.62 + (yr - 2019.5) * 0.24 : -0.62 + (yr - 2024.5) * 1.15);
+  // somas at the start of each milestone: B.S. Aug 2019, M.S. Aug 2024, Lupo Lab Jun 2025, TA Aug 2025
+  const PATH_M = [PATH_T(2019.62), PATH_T(2024.62), PATH_T(2025.42), PATH_T(2025.62)];
   // Gyri pattern: a warped interference of waves, positive on the crests of the folds.
-  const fold = (ax, y, z) => Math.sin(z * 11 + 2.2 * Math.sin(y * 7 + ax * 5)) * Math.sin(y * 10 + 1.8 * Math.sin(z * 8));
+  const fold = (ax, y, z) => (Math.sin(z * 9 + 1.7 * Math.sin(y * 6.5 + ax * 4)) + Math.sin(y * 8.5 + 1.5 * Math.sin(z * 7.5)) + 0.7 * Math.sin((y + z) * 12.5 + ax * 3)) / 2.7;
   // Brain as a signed distance field (z = front, y = up, x = left/right).
   // Lobes are blended with small radii so the creases between them stay visible.
   function brainSdf(x, y, z) {
@@ -39,6 +44,60 @@
     // brainstem
     const sy = clamp(y, -0.92, -0.38), sz = -0.2 + (sy + 0.38) / -0.54 * 0.12;
     return smin(h, Math.hypot(x, y - sy, z - sz) - 0.085, 0.06);
+  }
+  // Sulci drawn on the surface: zero-contours of fold() traced (marching squares) over the outer surface of each
+  // hemisphere, plus the folia of the cerebellum. Computed once; drawn as fine lines by the brain's decor.
+  let LINES = null;
+  function brainLines() {
+    if (LINES) return LINES;
+    const Y0 = -0.62, Y1 = 0.7, Z0 = -1.02, Z1 = 1.0, st = 0.022, ny = Math.round((Y1 - Y0) / st), nz = Math.round((Z1 - Z0) / st);
+    const SX = new Float32Array((ny + 1) * (nz + 1)).fill(NaN), F = new Float32Array((ny + 1) * (nz + 1)), CB = new Uint8Array((ny + 1) * (nz + 1));
+    for (let i = 0; i <= ny; i++) for (let j = 0; j <= nz; j++) {
+      const y = Y0 + i * st, z = Z0 + j * st;
+      let x = 0.95; while (x > 0.02 && brainSdf(x, y, z) > 0) x -= 0.02;
+      if (x <= 0.02) continue;
+      let lo = x, hi = x + 0.02; for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; if (brainSdf(m, y, z) > 0) hi = m; else lo = m; }
+      const k = i * (nz + 1) + j, cbl = y < -0.3 && z < -0.22 && y > -0.72, stem = Math.abs(z + 0.2) < 0.14 && y < -0.42;
+      if (stem && !cbl) continue;
+      SX[k] = lo; CB[k] = cbl ? 1 : 0;
+      F[k] = cbl ? Math.sin(y * 46 + z * 7) : fold(lo, y, z);
+    }
+    const segs = [];
+    const pt = (i, j) => { const k = i * (nz + 1) + j; return [SX[k], Y0 + i * st, Z0 + j * st, F[k]]; };
+    for (let i = 0; i < ny; i++) for (let j = 0; j < nz; j++) {
+      const c = [pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)];
+      if (c.some((q) => Number.isNaN(q[0]))) continue;
+      const cb0 = CB[i * (nz + 1) + j];
+      if (CB[i * (nz + 1) + j + 1] !== cb0 || CB[(i + 1) * (nz + 1) + j] !== cb0) continue;
+      const cross = [];
+      for (let e = 0; e < 4; e++) {
+        const a = c[e], b = c[(e + 1) % 4];
+        if ((a[3] > 0) !== (b[3] > 0)) { const t = a[3] / (a[3] - b[3]); cross.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); }
+      }
+      if (cross.length >= 2) segs.push(cross[0], cross[1]);
+      if (cross.length === 4) segs.push(cross[2], cross[3]);
+    }
+    // the two big landmarks, slightly heavier: lateral fissure and central sulcus
+    const marks = [];
+    const onSurf = (y, z) => { let x = 0.95; while (x > 0.02 && brainSdf(x, y, z) > 0) x -= 0.01; return [x, y, z]; };
+    const trace = (pts, n) => { const out = []; for (let i = 0; i < n; i++) { const u = i / (n - 1) * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(u)), t = u - k; out.push(onSurf(pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t)); } return out; };
+    marks.push(trace([[-0.16, 0.5], [-0.04, 0.18], [0.08, -0.24]], 30), trace([[0.62, -0.02], [0.36, 0.08], [0.1, 0.2]], 22));
+    return (LINES = { segs, marks });
+  }
+  function brainDecor(g, proj, w) {
+    const L = brainLines();
+    for (const side of [1, -1]) {
+      const c = proj(side * 0.4, 0.1, 0), near = c[2] < 0;
+      g.globalAlpha = w * (near ? 0.62 : 0.16); g.strokeStyle = '#ffffff'; g.lineWidth = near ? 1.25 : 0.8;
+      g.beginPath();
+      for (let i = 0; i < L.segs.length; i += 2) {
+        const a = L.segs[i], b = L.segs[i + 1], p = proj(side * a[0], a[1], a[2]), q = proj(side * b[0], b[1], b[2]);
+        g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]);
+      }
+      g.stroke();
+      g.globalAlpha = w * (near ? 0.75 : 0.22); g.lineWidth = near ? 1.8 : 1;
+      L.marks.forEach((m) => { g.beginPath(); m.forEach((v, i) => { const p = proj(side * v[0], v[1], v[2]); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); });
+    }
   }
   function surfPoint() {
     let x = R() * 2 - 1, y = R() * 1.8 - 1.0, z = (R() * 2 - 1) * 1.05;
@@ -84,8 +143,7 @@
     },
     // Neuron pathway: one axon rising left→right, a soma at each milestone, dendrites branching off it.
     pathway(N) {
-      const axon = (s) => [s, -0.42 + (s + 1.9) * 0.2 + 0.13 * Math.sin(s * 1.7), 0.08 * Math.sin(s * 2.3)];
-      const M = [-1.45, -0.48, 0.48, 1.45], P = [];
+      const axon = PATH_AXON, M = PATH_M, P = [];
       const nA = Math.floor(N * 0.36), nS = Math.floor(N * 0.22);
       for (let i = 0; i < nA; i++) { const a = axon(R() * 3.9 - 1.95); P.push([a[0], a[1] + gn() * 0.012, a[2] + gn() * 0.012]); }
       for (let i = 0; i < nS; i++) { const c = axon(M[i % 4]), d = dir(), r = 0.05 + Math.pow(R(), 1.6) * 0.1; P.push([c[0] + d[0] * r, c[1] + d[1] * r, c[2] + d[2] * r]); }
@@ -116,6 +174,12 @@
      to vertex i in the previous one, so scrolling tells a story:
      brain → four timepoint brains → slices of a scan → Cox model inputs. */
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  // colour maps for the two illustrative maps: cellularity (viridis-like) and tumor probability (yellow→red)
+  const ramp = (stops) => (t) => { t = clamp(t, 0, 1) * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i, a = stops[i], b = stops[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
+  const CMAPS = [
+    ramp([[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]]),
+    ramp([[255, 247, 188], [254, 196, 79], [244, 109, 67], [215, 48, 39], [127, 0, 38]]),
+  ];
   const C_RED = hex('#ff4d5e'), C_GREEN = hex('#19c46b'), C_TUMOR = hex('#ff5d73');
   const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   // reorder `items` so that item r lands on the vertex with the r-th smallest keyA
@@ -130,6 +194,76 @@
     const x0 = align === 'right' ? X - w1 - w2 - 1 : align === 'center' ? X - (w1 + w2) / 2 : X;
     g.textAlign = 'left'; g.fillText(s, x0 + w1 + 1, Y + 5); g.font = 'italic 24px "Instrument Serif", Georgia, serif'; g.fillText(main, x0, Y);
   };
+
+  // Side view of the brain (screen x = -z, so the front faces left): outline + the two main sulci.
+  let PROFILE = null;
+  function brainProfile() {
+    if (PROFILE) return PROFILE;
+    const ins = (z, y) => { if (y < -0.74) return false; for (let x = 0; x <= 0.8; x += 0.04) if (brainSdf(x, y, z) < 0) return true; return false; };
+    const raw = [];
+    for (let i = 0; i < 160; i++) {
+      const th = i / 160 * 6.283, c = Math.cos(th), sn = Math.sin(th);
+      let r = 1.3; while (r > 0.05 && !ins(c * r, -0.08 + sn * r)) r -= 0.01;
+      raw.push([-c * r, -0.08 + sn * r]);
+    }
+    // resample by arc length so outline nodes are evenly spaced
+    const cum = [0]; for (let i = 1; i <= raw.length; i++) { const a = raw[i - 1], b = raw[i % raw.length]; cum.push(cum[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1])); }
+    const L = cum[raw.length];
+    const at = (u) => { u = ((u % L) + L) % L; let i = 0; while (cum[i + 1] < u) i++; const t = (u - cum[i]) / (cum[i + 1] - cum[i]), a = raw[i], b = raw[(i + 1) % raw.length]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    const outline = Array.from({ length: 96 }, (_, i) => at(i / 96 * L));
+    const curve = (pts, n) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1) * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(u)), t = u - k; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t]; });
+    // Sylvian fissure (front-low to back-up) and central sulcus (top, slanting forward)
+    const sulci = [curve([[-0.5, -0.16], [-0.18, -0.04], [0.24, 0.08]], 24), curve([[0.02, 0.62], [-0.08, 0.36], [-0.2, 0.1]], 18)];
+    const pip = (x, y) => { let c = false; for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) { const a = outline[i], b = outline[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    return (PROFILE = { outline, sulci, pip });
+  }
+
+  // Experience: milestone cards sit in fixed slots above the pathway; leader lines drop to each soma at its true
+  // start date, and a small Gantt below shows how long each lasted (the Lab and TA roles fall inside the M.S.).
+  const PATH_SLOT = [-1.83, -0.61, 0.61, 1.83], PATH_CARD_Y = 0.86;
+  const PATH_ROWS = [
+    { y: -0.74, name: 'EDUCATION', items: [[2019.62, 2022.45, '#1f4fc4', 0], [2024.62, 2026.42, '#1f4fc4', 1]] },
+    { y: -0.86, name: 'RESEARCH', items: [[2025.42, null, '#7b4de0', 2]] },
+    { y: -0.98, name: 'TEACHING', items: [[2025.62, 2025.97, '#13a596', 3]] },
+  ];
+  const PATH_COL = ['#1f4fc4', '#1f4fc4', '#7b4de0', '#13a596'];
+  function pathwayDecor(g, proj, w, t, st, nt) {
+    if (nt && nt.mobile) return; // cards are a plain list on phones, so no leader lines or chart
+    const T = PATH_T, END = 1.95, AX = -1.1, h = 7;
+    // leader lines: card slot → soma → down to its bar
+    PATH_M.forEach((m, k) => {
+      const top = proj(PATH_SLOT[k], PATH_CARD_Y - 0.2, 0), soma = proj(...PATH_AXON(m)), row = PATH_ROWS.find((r) => r.items.some((it) => it[3] === k)), bar = proj(m, row.y, 0);
+      g.strokeStyle = PATH_COL[k]; g.lineWidth = 1.2; g.globalAlpha = 0.55 * w; g.setLineDash([]);
+      g.beginPath(); g.moveTo(top[0], top[1]); g.bezierCurveTo(top[0], (top[1] + soma[1]) / 2, soma[0], (top[1] + soma[1]) / 2, soma[0], soma[1]); g.stroke();
+      g.setLineDash([2, 4]); g.globalAlpha = 0.4 * w; g.beginPath(); g.moveTo(soma[0], soma[1]); g.lineTo(bar[0], bar[1]); g.stroke(); g.setLineDash([]);
+      g.globalAlpha = w; g.fillStyle = PATH_COL[k]; g.beginPath(); g.arc(soma[0], soma[1], 4, 0, 6.283); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(soma[0], soma[1], 1.6, 0, 6.283); g.fill();
+    });
+    // Gantt rows
+    g.textBaseline = 'middle';
+    PATH_ROWS.forEach((row) => {
+      const lp = proj(-2.02, row.y, 0);
+      g.globalAlpha = 0.75 * w; g.fillStyle = '#34436a'; g.font = '500 10px "JetBrains Mono", monospace'; g.textAlign = 'right'; g.fillText(row.name, lp[0], lp[1]);
+      const t0 = proj(T(2019.5), row.y, 0), t1 = proj(END, row.y, 0);
+      g.globalAlpha = 0.18 * w; g.strokeStyle = '#34436a'; g.lineWidth = 1; g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.stroke();
+      row.items.forEach(([a, b, col]) => {
+        const x0 = proj(T(a), row.y, 0), x1 = proj(b ? T(b) : END, row.y, 0);
+        g.globalAlpha = w;
+        if (b) g.fillStyle = col;
+        else { const gr = g.createLinearGradient(x0[0], 0, x1[0], 0); gr.addColorStop(0, col); gr.addColorStop(0.7, col); gr.addColorStop(1, col + '22'); g.fillStyle = gr; }
+        g.beginPath(); g.roundRect(x0[0], x0[1] - h / 2, x1[0] - x0[0], h, h / 2); g.fill();
+        if (!b) { g.fillStyle = col; g.font = '500 10px "JetBrains Mono", monospace'; g.textAlign = 'left'; g.fillText('NOW', x1[0] + 6, x1[1]); }
+      });
+    });
+    // year axis, with a break between 2022 and 2024
+    const p0 = proj(T(2019.5), AX, 0), pb0 = proj(T(2022.6), AX, 0), pb1 = proj(T(2024.5), AX, 0), p1 = proj(END, AX, 0);
+    g.globalAlpha = 0.6 * w; g.strokeStyle = '#34436a'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(pb0[0], pb0[1]); g.moveTo(pb1[0], pb1[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+    [pb0, pb1].forEach((p) => { g.beginPath(); g.moveTo(p[0] - 3, p[1] + 5); g.lineTo(p[0] + 3, p[1] - 5); g.stroke(); });
+    g.font = '500 10.5px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = '#34436a';
+    [2020, 2022, 2025, 2026].forEach((yr) => { const p = proj(T(yr), AX, 0); g.globalAlpha = 0.6 * w; g.beginPath(); g.moveTo(p[0], p[1] - 3); g.lineTo(p[0], p[1] + 3); g.stroke(); g.globalAlpha = 0.85 * w; g.fillText(String(yr), p[0], p[1] + 6); });
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  }
 
   function timelineShape(net, brain) {
     const NV = net.NV, ly = -1.25, cl = Math.cos(ly), sl = Math.sin(ly);
@@ -146,6 +280,19 @@
     per.forEach((arr, k) => {
       arr.sort((a, b) => dist3(role[a].l, T) - dist3(role[b].l, T));
       arr.slice(0, nT).forEach((i) => { const d = dir(), m = 0.45 + R() * 0.55; role[i] = { t: 't', k, d: [d[0] * m, d[1] * m, d[2] * m] }; });
+    });
+    // each small brain is drawn in profile: nodes on the outline, along the sulci, and on gyri inside
+    const PR = brainProfile();
+    per.forEach((arr) => {
+      const b = arr.filter((i) => role[i].t === 'b'), n = b.length, nO = Math.round(n * 0.5), nS = Math.round(n * 0.14);
+      const sul = PR.sulci[0].concat(PR.sulci[1]);
+      b.forEach((i, j) => {
+        let q;
+        if (j < nO) q = PR.outline[Math.floor(j / nO * PR.outline.length)];
+        else if (j < nO + nS) q = sul[Math.floor((j - nO) / nS * sul.length)];
+        else { for (let t = 0; t < 60; t++) { q = [-1 + R() * 2, -0.9 + R() * 1.55]; if (PR.pip(q[0] * 1.08, q[1] * 1.08 + 0.006) && (q[1] < -0.3 || fold(0.4, q[1], -q[0]) > 0.25)) break; } }
+        role[i].l = [q[0], q[1], (j < nO ? 0 : 0.14) * gn()];
+      });
     });
     const prole = brain.P.map((p, i) => ({ k: i % 4, l: rot(p) }));
     const s = [0.32, 0.32, 0.32, 0.32];
@@ -166,7 +313,7 @@
     place();
     return {
       V, P, C, A, G, SZ, bodyA: 0.5,
-      link: (g) => (g === 'a' ? 0.12 : g[0] === 't' ? 0.62 * TR[+g[1]] * s[+g[1]] : 0.4 * s[+g[1]]),
+      link: (g) => (g === 'a' ? 0.12 : g[0] === 't' ? 0.62 * TR[+g[1]] * s[+g[1]] : 0.27 * s[+g[1]]),
       anchor: (k) => [X[k], AY - 0.2, 0],
       update(st) {
         let moving = false;
@@ -176,13 +323,22 @@
       },
       decor(g, proj, w, t, st, nt) {
         const poly = (pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
-        // radiation therapy happens between the first two scans
-        const rx = -1.0, bw = 0.09, band = [proj(rx - bw, AY, 0), proj(rx - bw, 0.5, 0), proj(rx + bw, 0.5, 0), proj(rx + bw, AY, 0)];
-        const gr = g.createLinearGradient(0, band[1][1], 0, band[0][1]); gr.addColorStop(0, 'rgba(245,165,36,0)'); gr.addColorStop(1, 'rgba(245,165,36,0.32)');
-        g.globalAlpha = w; g.fillStyle = gr; poly(band); g.fill();
-        g.globalAlpha = 0.7 * w; g.strokeStyle = '#f5a524'; g.lineWidth = 1; g.setLineDash([3, 5]);
-        [[band[0], band[1]], [band[3], band[2]]].forEach(([p, q]) => { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }); g.setLineDash([]);
-        const rl = proj(rx, 0.57, 0); g.globalAlpha = w; g.fillStyle = '#a5620a'; g.font = '600 11px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.fillText('RADIATION THERAPY', rl[0], rl[1]);
+        // brain outlines and sulci, so each copy reads as a brain in profile
+        const PR = brainProfile();
+        for (let k = 0; k < 4; k++) {
+          const sk = s[k], pt = (q) => proj(X[k] + q[0] * sk, OY + q[1] * sk, 0);
+          const path = (pts, close) => { g.beginPath(); pts.forEach((q, i) => { const p = pt(q); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); if (close) g.closePath(); g.stroke(); };
+          g.globalAlpha = w * (k === st.tp ? 0.8 : 0.5); g.strokeStyle = '#ffffff'; g.lineWidth = k === st.tp ? 1.6 : 1.2; path(PR.outline, true);
+          g.globalAlpha = w * (k === st.tp ? 0.5 : 0.3); g.lineWidth = 1; PR.sulci.forEach((c) => path(c, false));
+        }
+        // radiation therapy runs over the whole interval from the Pre-RT scan to the Post-RT scan
+        const r0 = proj(X[0], AY - 0.035, 0), r1 = proj(X[1], AY + 0.035, 0);
+        const gr = g.createLinearGradient(r0[0], 0, r1[0], 0); gr.addColorStop(0, 'rgba(245,165,36,0.5)'); gr.addColorStop(1, 'rgba(245,165,36,0.28)');
+        g.globalAlpha = w; g.fillStyle = gr; g.beginPath(); g.roundRect(r0[0], r1[1], r1[0] - r0[0], r0[1] - r1[1], 5); g.fill();
+        g.strokeStyle = '#f5a524'; g.lineWidth = 1.4; g.globalAlpha = 0.9 * w;
+        const b0 = proj(X[0], AY + 0.1, 0), b1 = proj(X[1], AY + 0.1, 0), bt = proj(X[0], AY + 0.06, 0);
+        g.beginPath(); g.moveTo(b0[0], bt[1]); g.lineTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.lineTo(b1[0], bt[1]); g.stroke();
+        const rl = proj((X[0] + X[1]) / 2, AY + 0.135, 0); g.globalAlpha = w; g.fillStyle = '#a5620a'; g.font = '600 11px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.fillText('RADIATION THERAPY', rl[0], rl[1]);
         const a0 = proj(-2.1, AY, 0), a1 = proj(2.12, AY, 0);
         g.globalAlpha = 0.75 * w; g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke();
         g.beginPath(); g.moveTo(a1[0] - 8, a1[1] - 5); g.lineTo(a1[0], a1[1]); g.lineTo(a1[0] - 8, a1[1] + 5); g.stroke();
@@ -216,7 +372,8 @@
           n++; if (!out) continue;
           const dx = x - TC[0], dz = z - TC[1], tt = Math.atan2(dz, dx), d = Math.hypot(dx, dz) * (1 + 0.28 * Math.sin(3 * tt + s));
           const bump = 0.72 * Math.exp(-(d * d) / (2 * sig * sig));
-          out.push({ x, y, z, s, I: 0.28 + R() * 0.24 + bump, bump });
+          const I = 0.28 + R() * 0.24 + bump;
+          out.push({ x, y, z, s, I, bump, m: [clamp((I - 0.25) / 0.98, 0, 1), clamp(1 / (1 + Math.exp(-(bump - 0.32) * 14)) + R() * 0.06, 0, 1)] });
         }
       }
       return n;
@@ -240,19 +397,25 @@
       for (let x = -0.6; x <= 0.6001; x += st2) for (let z = -0.75; z <= 0.7501; z += st2) {
         if (Math.hypot(x, z) > outlineR(Math.atan2(z, x)) * sk * 0.97) continue;
         const dx = x - TC[0], dz = z - TC[1], tt = Math.atan2(dz, dx), d = Math.hypot(dx, dz) * (1 + 0.28 * Math.sin(3 * tt + s)), bump = 0.72 * Math.exp(-(d * d) / (2 * sig * sig));
-        fine.push({ x, z, I: 0.3 + R() * 0.2 + bump, bump, step: st2 });
+        const I = 0.3 + R() * 0.2 + bump;
+        fine.push({ x, z, I, bump, step: st2, m: [clamp((I - 0.25) / 0.98, 0, 1), clamp(1 / (1 + Math.exp(-(bump - 0.32) * 14)) + R() * 0.06, 0, 1)] });
       }
     })();
     const P = Array.from({ length: net.NP }, (_, i) => { const s = i % NS, y = sliceY(s), th = R() * 6.283, r = Math.sqrt(R()) * outlineR(th) * sliceK(y) * 0.95; return [Math.cos(th) * r, y + gn() * 0.006, Math.sin(th) * r]; });
+    const A = new Float32Array(NV).fill(1);
     const V = ordered.map((v) => [v.x, v.y, v.z]), C = ordered.map(() => C_GREEN), SZ = ordered.map(() => 1.2), G = ordered.map((v) => v.s);
-    const red = (v, st) => (st.slice === 0 ? v.bump > 0.25 : v.I > st.thr);
+    const red = (v, st) => (st.slice === 0 ? v.bump > 0.25 : v.m[st.map] > st.thr);
     let key = '';
     return {
-      V, P, C, G, SZ, bodyA: 0.45, edgeA: 0.55, vox: ordered, fine, O, ROI, step, red, outlineR,
+      V, P, C, A, G, SZ, bodyA: 0.45, edgeA: 0.55, vox: ordered, fine, O, ROI, step, red, outlineR, cmap: CMAPS,
       link: () => step * 1.08,
       update(st) {
-        const k = st.slice + ':' + st.thr; if (k === key) return false; key = k;
-        for (let i = 0; i < NV; i++) { const r = red(ordered[i], st); C[i] = r ? C_RED : C_GREEN; SZ[i] = r ? 2.7 : 1.0; }
+        const k = st.slice + ':' + st.thr + ':' + st.map; if (k === key) return false; key = k;
+        // every voxel shows its map value; the selected ones (in the ROI / above threshold) are drawn larger, the rest washed out
+        for (let i = 0; i < NV; i++) {
+          const v = ordered[i], r = red(v, st);
+          C[i] = CMAPS[st.map](v.m[st.map]); SZ[i] = r ? 2.6 : 1.0; A[i] = r ? 1 : 0.6;
+        }
         return true;
       },
       decor(g, proj, w, t, st) {
@@ -344,7 +507,7 @@
         } else if (mode === 1) {
           lab('Risk score  β·x  →', 0.95, 0.0, 'right', sm, '#34436a'); lab('Low risk', -0.48, -0.66, 'center', md, '#2f6bff'); lab('High risk', 0.48, -0.66, 'center', md, '#e2475a'); lab('median', 0, 0.62, 'center', sm, '#34436a');
         } else {
-          lab('Survival probability', -0.95, 0.7, 'left', sm, '#34436a'); lab('Time', 0.95, -0.72, 'right', sm, '#34436a');
+          lab(st.ep ? 'Overall survival (OS)' : 'Progression-free survival (PFS)', -0.95, 0.7, 'left', sm, '#34436a'); lab('Months from baseline', 0.95, -0.72, 'right', sm, '#34436a');
           lab('Low-risk group', 0.92, 0.3, 'right', md, '#2f6bff'); lab('High-risk group', 0.92, -0.2, 'right', md, '#e2475a');
         }
         g.textAlign = 'left';
@@ -369,10 +532,12 @@
           fig: el.querySelector('.r-fig'), fw: n('fw', 2), fh: n('fh', 2), fcx: n('fcx', 0), fcy: n('fcy', 0) };
       });
       const kinds = [...new Set(this.cfg.map((c) => c.shape))];
-      this.state = { tp: 0, slice: 0, thr: 0.62, cox: 0, term: -1 };
+      this.state = { tp: 0, slice: 0, thr: 0.62, map: 0, cox: 0, term: -1, ep: 0 };
       this.S = {}; this.anchors = [];
       const basic = (k) => (this.S[k] = this.S[k] || { V: gen[SURF[k]](this.NV), P: gen[BODY[k]](this.NP) });
       kinds.forEach((k) => { if (SURF[k]) basic(k); });
+      if (this.S.brain) { this.S.brain.decor = brainDecor; this.S.brain.edgeA = 0.5; }
+      if (this.S.pathway) { this.S.pathway.decor = pathwayDecor; this.S.pathway.axon = PATH_AXON; this.S.pathway.M = PATH_M; this.S.pathway.slot = (k) => [PATH_SLOT[k], PATH_CARD_Y, 0]; }
       if (kinds.includes('timeline')) this.S.timeline = timelineShape(this, basic('brain'));
       if (kinds.includes('slices')) this.S.slices = slicesShape(this, this.S.timeline || basic('brain'));
       if (kinds.includes('cox')) this.S.cox = coxShape(this, this.S.slices || slicesShape(this, basic('brain')));
